@@ -1,0 +1,42 @@
+# Personal notes and local configuration
+*.local.md
+.env
+.env.*
+!.env.example
+!.env.*.example
+compose.local.yaml
+compose.local.yml
+
+# Private keys and local secrets
+*.key
+*.key.pem
+*-key.pem
+*.p12
+*.pfx
+/implement/secrets/
+
+# Python and Flask
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+/implement/instance/
+
+# Tests and coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local runtime data
+*.log
+*.sock
+*.pid
+/implement/pgdata/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini

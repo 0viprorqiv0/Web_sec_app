@@ -1,0 +1,51 @@
+---
+config:
+  theme: base
+  themeCSS: |
+    text.actor { font-size: 21px !important; font-weight: 700 !important; }
+    .messageText { font-size: 19px !important; }
+    .noteText { font-size: 18px !important; }
+    .actor-line { stroke-width: 1.5px !important; stroke-dasharray: 5 4; }
+    .messageLine0, .messageLine1 { stroke-width: 2px !important; }
+  themeVariables:
+    background: "#ffffff"
+    fontFamily: "Cambria, Georgia, serif"
+    actorBkg: "#193f60"
+    actorBorder: "#193f60"
+    actorTextColor: "#ffffff"
+    actorLineColor: "#91a6b5"
+    signalColor: "#116b69"
+    signalTextColor: "#173b58"
+    noteBkgColor: "#e3f5ef"
+    noteBorderColor: "#65a69b"
+    noteTextColor: "#084d49"
+  sequence:
+    mirrorActors: false
+    diagramMarginX: 12
+    diagramMarginY: 16
+    actorMargin: 106
+    width: 192
+    height: 48
+    messageMargin: 28
+    noteMargin: 12
+    actorFontFamily: "Cambria, Georgia, serif"
+    actorFontSize: 21
+    actorFontWeight: 700
+    messageFontFamily: "Cambria, Georgia, serif"
+    messageFontSize: 19
+    noteFontFamily: "Cambria, Georgia, serif"
+    noteFontSize: 18
+---
+sequenceDiagram
+    accTitle: Two HTTPS connections through a reverse proxy
+    accDescr: The browser requests grades over connection A. The proxy decrypts the request and forwards it over connection B. The application checks access. The proxy decrypts the response and sends the grades back over A.
+    participant B as Browser
+    participant P as Reverse proxy
+    participant S as Application server
+    B->>P: A · GET /grades?term=2
+    Note over P: Decrypt request
+    P->>S: B · Forward request
+    Note over S: Verify permissions
+    S-->>P: B · Return grades
+    Note over P: Decrypt response
+    P-->>B: A · Deliver grades

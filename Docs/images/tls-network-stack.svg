@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="454" viewBox="0 0 960 454" role="img" aria-labelledby="title desc">
+  <title id="title">How TLS carries HTTPS over TCP</title>
+  <desc id="desc">HTTP passes request bytes to Application Data. The TLS record layer carries those bytes and the Handshake, Alert and Change Cipher Spec control messages to TCP.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#335570"/>
+    </marker>
+    <marker id="data" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#006d69"/>
+    </marker>
+  </defs>
+  <rect width="960" height="454" rx="14" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#183750">
+    <rect x="12" y="9" width="936" height="68" rx="10" fill="#e9f7f4" stroke="#70afa7" stroke-width="1.5"/>
+    <text x="35" y="52" font-size="26" font-weight="bold" fill="#005b58">HTTP</text>
+    <text x="904" y="51" text-anchor="end" font-size="24" fill="#005b58">Course registration request</text>
+    <rect x="12" y="106" width="936" height="245" rx="12" fill="#f0f5fa" stroke="#96afc5" stroke-width="1.5"/>
+    <text x="35" y="146" font-weight="bold" font-size="26">TLS</text>
+    <text x="115" y="145" font-size="21" fill="#335570">Control messages</text>
+    <path d="M313 138H656" fill="none" stroke="#96afc5" stroke-width="2"/>
+    <g fill="#fff" stroke="#6e90ad" stroke-width="1.6">
+      <rect x="35" y="167" width="189" height="67" rx="8"/>
+      <rect x="239" y="167" width="116" height="67" rx="8"/>
+      <rect x="370" y="167" width="286" height="67" rx="8"/>
+    </g>
+    <rect x="678" y="167" width="246" height="67" rx="8" fill="#d3f0e9" stroke="#14766e" stroke-width="2"/>
+    <g text-anchor="middle" font-size="23" font-weight="bold">
+      <text x="129.5" y="209">Handshake</text>
+      <text x="297" y="209">Alert</text>
+      <text x="513" y="209">Change Cipher Spec</text>
+      <text x="801" y="209" fill="#005b58">Application Data</text>
+    </g>
+    <rect x="35" y="276" width="889" height="58" rx="8" fill="#193f60"/>
+    <text x="480" y="314" text-anchor="middle" font-size="25" font-weight="bold" fill="#fff">TLS Record Layer</text>
+    <rect x="12" y="377" width="936" height="67" rx="10" fill="#edf1f6" stroke="#96aabd" stroke-width="1.5"/>
+    <text x="35" y="419" font-size="26" font-weight="bold">TCP</text>
+    <text x="904" y="419" font-size="24" text-anchor="end">Reliable, ordered byte stream</text>
+  </g>
+  <g stroke="#335570" stroke-width="2.8" marker-end="url(#arrow)">
+    <path d="M129.5 235V272"/>
+    <path d="M297 235V272"/>
+    <path d="M513 235V272"/>
+    <path d="M480 334V373"/>
+  </g>
+  <g stroke="#006d69" stroke-width="3" marker-end="url(#data)">
+    <path d="M801 77V163"/>
+    <path d="M801 235V272"/>
+  </g>
+</svg>

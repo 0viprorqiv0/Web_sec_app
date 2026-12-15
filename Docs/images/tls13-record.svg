@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="436" viewBox="0 0 960 436" role="img" aria-labelledby="title desc">
+  <title id="title">Protecting a TLS 1.3 record</title>
+  <desc id="desc">The browser and portal each form the same nonce. The browser encrypts the inner plaintext and authenticates the header. The server receives the header, ciphertext and tag, then authenticates the record before releasing the request.</desc>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#335570"/></marker>
+  </defs>
+  <rect width="960" height="436" rx="12" fill="white"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" font-size="22" fill="#193f60">
+    <rect x="10" y="6" width="380" height="47" rx="8" fill="#193f60"/>
+    <rect x="570" y="6" width="380" height="47" rx="8" fill="#193f60"/>
+    <g font-size="24" fill="white" font-weight="bold">
+      <text x="200" y="38">Browser · send</text>
+      <text x="760" y="38">Portal server · receive</text>
+    </g>
+    <rect x="10" y="66" width="940" height="76" rx="8" fill="#edf4fa" stroke="#96afc5"/>
+    <text x="480" y="95" font-size="21">Each side uses its own counter for the browser-to-server direction.</text>
+    <text x="480" y="126" font-size="23" font-weight="bold">Nonce = client IV XOR padded sequence number</text>
+    <g fill="#e3f6f0" stroke="#21837b" stroke-width="1.8">
+      <rect x="10" y="180" width="342" height="124" rx="10"/>
+      <rect x="608" y="180" width="342" height="124" rx="10"/>
+    </g>
+    <g font-size="23" fill="#005b58" font-weight="bold">
+      <text x="181" y="213">AEAD encryption</text>
+      <text x="779" y="213">AEAD decryption</text>
+    </g>
+    <text x="181" y="251">Encrypt request and type.</text>
+    <text x="181" y="281">Authenticate the header.</text>
+    <text x="779" y="251">Check the tag using the</text>
+    <text x="779" y="281">same key, nonce and header.</text>
+    <g fill="#193f60" font-size="21">
+      <text x="480" y="215" font-weight="bold">TLS record</text>
+      <text x="480" y="269">Header, ciphertext</text>
+      <text x="480" y="296">and tag</text>
+    </g>
+    <g stroke="#335570" stroke-width="2.8" fill="none" marker-end="url(#arr)">
+      <path d="M181 142V176"/>
+      <path d="M779 142V176"/>
+      <path d="M353 234H603"/>
+      <path d="M779 305V337"/>
+    </g>
+    <rect x="10" y="341" width="940" height="86" rx="9" fill="#f3f6fa"/>
+    <text x="106" y="374" font-weight="bold" fill="#006660">Tag valid</text>
+    <text x="106" y="408" font-weight="bold" fill="#9a421d">Tag invalid</text>
+    <g text-anchor="start">
+      <text x="206" y="374">Release the request to HTTP and advance the read counter.</text>
+      <text x="206" y="408">Discard the record and terminate the connection.</text>
+    </g>
+  </g>
+</svg>

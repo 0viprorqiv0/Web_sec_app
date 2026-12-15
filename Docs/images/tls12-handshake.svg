@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="534" viewBox="0 0 960 534" role="img" aria-labelledby="title desc">
+  <title id="title">Full TLS 1.2 handshake using ECDHE</title>
+  <desc id="desc">The server signs the ECDHE parameters. Each side sends ChangeCipherSpec before its protected Finished. The browser then requests the course list.</desc>
+  <defs>
+    <marker id="clear" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#355775"/></marker>
+    <marker id="keys" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#006660"/></marker>
+    <marker id="app" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#604186"/></marker>
+  </defs>
+  <rect width="960" height="534" rx="12" fill="#fff"/>
+  <g text-anchor="middle" font-family="Arial, sans-serif">
+    <rect x="8" y="5" width="208" height="46" rx="8" fill="#193f60"/>
+    <rect x="744" y="5" width="208" height="46" rx="8" fill="#193f60"/>
+    <text x="112" y="36" fill="white" font-size="25" font-weight="bold">Browser</text>
+    <text x="848" y="36" fill="white" font-size="25" font-weight="bold">Portal server</text>
+    <text x="480" y="36" fill="#355775" font-size="23" font-weight="bold">TLS 1.2   /   2 RTTs</text>
+    <path d="M112 51V476M848 51V476" stroke="#809aaf" stroke-width="2.4" stroke-dasharray="6 5"/>
+    <g>
+      <text x="480" y="84" fill="#355775" font-size="23">ClientHello</text>
+      <path d="M112 97H843" stroke="#355775" stroke-width="2.7" marker-end="url(#clear)"/>
+    </g>
+    <g>
+      <text x="480" y="136" fill="#355775" font-size="23">ServerHello,  Certificate</text>
+      <path d="M848 149H117" stroke="#355775" stroke-width="2.7" marker-end="url(#clear)"/>
+    </g>
+    <g>
+      <text x="480" y="188" fill="#355775" font-size="23">ServerKeyExchange,  ServerHelloDone</text>
+      <path d="M848 201H117" stroke="#355775" stroke-width="2.7" marker-end="url(#clear)"/>
+    </g>
+    <g>
+      <text x="480" y="240" fill="#355775" font-size="23">ClientKeyExchange,  ChangeCipherSpec</text>
+      <path d="M112 253H843" stroke="#355775" stroke-width="2.7" marker-end="url(#clear)"/>
+    </g>
+    <g>
+      <rect x="123" y="266" width="714" height="42" rx="6" fill="#e1f5ef"/>
+      <text x="480" y="292" fill="#006660" font-size="23" font-weight="bold">Finished</text>
+      <path d="M112 305H843" stroke="#006660" stroke-width="2.7" marker-end="url(#keys)"/>
+    </g>
+    <g>
+      <text x="480" y="344" fill="#355775" font-size="23">ChangeCipherSpec</text>
+      <path d="M848 357H117" stroke="#355775" stroke-width="2.7" marker-end="url(#clear)"/>
+    </g>
+    <g>
+      <rect x="123" y="370" width="714" height="42" rx="6" fill="#e1f5ef"/>
+      <text x="480" y="396" fill="#006660" font-size="23" font-weight="bold">Finished</text>
+      <path d="M848 409H117" stroke="#006660" stroke-width="2.7" marker-end="url(#keys)"/>
+    </g>
+    <g>
+      <rect x="123" y="422" width="714" height="42" rx="6" fill="#f0ebf8"/>
+      <text x="480" y="448" fill="#604186" font-size="23" font-weight="bold">HTTP request   ·   GET /courses</text>
+      <path d="M112 461H843" stroke="#604186" stroke-width="2.7" marker-end="url(#app)"/>
+    </g>
+    <rect x="8" y="482" width="944" height="48" rx="8" fill="#f2f6fa"/>
+    <text x="146" y="514" fill="#355775" font-size="21" font-weight="bold">Plaintext</text>
+    <text x="469" y="514" fill="#006660" font-size="21" font-weight="bold">Encrypted Finished</text>
+    <text x="799" y="514" fill="#604186" font-size="21" font-weight="bold">Encrypted HTTP</text>
+  </g>
+</svg>
