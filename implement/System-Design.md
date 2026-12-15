@@ -58,7 +58,9 @@ Nhóm dùng OpenSSL để tạo chứng chỉ tự ký chung cho hai máy chủ 
 
 ### 1.2. Kiến trúc triển khai
 
-Trình duyệt và Docker Compose chạy trong cùng một máy ảo Ubuntu. Sáu dịch vụ gồm HAProxy, Nginx, Apache HTTP Server, hai bản ứng dụng Flask chạy bằng Gunicorn và một PostgreSQL. Hai nhánh web cùng hoạt động, dùng chung một phiên bản ứng dụng và cùng phục vụ `https://localhost`.
+Trình duyệt chạy trên Windows. Nhóm dùng Ubuntu trên WSL 2 để làm việc với mã nguồn và chạy Docker Compose qua Docker Desktop. Xem [danh sách công nghệ đề xuất](Tech-Stack.md) cho từng thành phần.
+
+Sáu dịch vụ Linux gồm HAProxy, Nginx, Apache HTTP Server, hai bản ứng dụng Flask chạy bằng Gunicorn và một PostgreSQL. Hai nhánh web cùng hoạt động, dùng chung một phiên bản ứng dụng và cùng phục vụ `https://localhost`.
 
 ```mermaid
 flowchart TB
@@ -93,7 +95,7 @@ PostgreSQL trả dữ liệu qua kết nối mTLS của ứng dụng đã gửi 
 
 | Ranh giới | Thành phần được kết nối | Dữ liệu đi qua |
 |---|---|---|
-| Loopback của máy ảo | Trình duyệt và HAProxy | Chỉ công bố cổng 80 và 443 trên loopback. |
+| Loopback của Windows | Trình duyệt và HAProxy | Docker Desktop chuyển tiếp cổng 80 và 443 từ loopback đến HAProxy. |
 | Mạng web | HAProxy, Nginx và Apache | Luồng TLS trên cổng 443 của từng máy chủ. Chính sách cổng 80 được mô tả ở mục 5. |
 | Hai volume socket riêng | Nginx với Portal A, Apache với Portal B | HTTP sau giải mã. Mỗi cặp tiến trình chỉ được truy cập socket của mình. |
 | Mạng dữ liệu nội bộ | Portal A, Portal B và PostgreSQL | Kết nối PostgreSQL qua mTLS trên cổng 5432. Máy chủ web không tham gia mạng này. |
@@ -228,13 +230,17 @@ Thông số khởi điểm đề xuất là kiểm tra mỗi 2 giây, loại nh�
 |---|---|---|
 | Một web server hoặc Gunicorn dừng | HAProxy ngừng cấp kết nối mới cho nhánh lỗi. Phiên còn hạn dùng được ở nhánh kia. | Kết nối đang mở có thể bị ngắt. |
 | PostgreSQL ngừng phục vụ | Dừng xác nhận đăng nhập và đăng ký. Hai nhánh chuyển sang trạng thái chưa sẵn sàng. | Khi không còn nhánh phục vụ, trình duyệt có thể gặp lỗi kết nối trước khi có phản hồi HTTP. |
-| HAProxy hoặc máy ảo dừng | Dịch vụ gián đoạn cho đến khi khôi phục. | Kiến trúc chỉ dự phòng ở tầng web và ứng dụng trên cùng một máy. |
+| HAProxy, Docker Engine hoặc máy Windows dừng | Dịch vụ gián đoạn cho đến khi khôi phục. | Kiến trúc chỉ dự phòng ở tầng web và ứng dụng trên cùng một máy. |
 
 Mỗi web server tạo mã yêu cầu mới và chuyển cho ứng dụng. Nhật ký ghi thời điểm UTC, mã yêu cầu, tên nhánh, phiên bản TLS, bộ mã đã thương lượng, mã trạng thái và độ trễ. Ứng dụng ghi thêm kết quả nghiệp vụ và mã biên nhận khi giao dịch hoàn tất. Loại bỏ nội dung biểu mẫu, cookie và khóa riêng khỏi nhật ký. Một mã yêu cầu cho phép nối bản ghi của web server với bản ghi ứng dụng.
 
-Volume PostgreSQL giữ dữ liệu khi tạo lại container. Trước buổi demo, lưu bản sao dữ liệu mẫu bên ngoài máy ảo và xác nhận có thể phục hồi vào một cơ sở dữ liệu trống. Khi phục hồi, vô hiệu hóa phiên cũ và đối chiếu số đăng ký, mã biên nhận và sĩ số trước khi mở lại dịch vụ.
+Volume PostgreSQL giữ dữ liệu khi tạo lại container. Trước buổi demo, lưu bản sao dữ liệu mẫu ngoài vùng lưu trữ của Docker Desktop và xác nhận có thể phục hồi vào một cơ sở dữ liệu trống. Khi phục hồi, vô hiệu hóa phiên cũ và đối chiếu số đăng ký, mã biên nhận và sĩ số trước khi mở lại dịch vụ.
 
 ## 7. Tiêu chí nghiệm thu và phạm vi báo cáo
+
+### 7.1. Tiêu chí nghiệm thu dự kiến
+
+Ở giai đoạn 2, bản thiết kế mới dừng ở mức đề xuất. Bảng dưới đây mô tả điều kiện đạt cho từng tình huống. Nhóm chưa có kết quả đo thực tế.
 
 | Mã | Tình huống | Điều kiện đạt |
 |---|---|---|
@@ -246,9 +252,19 @@ Volume PostgreSQL giữ dữ liệu khi tạo lại container. Trước buổi d
 | DATA-02 | Phản hồi bị mất sau khi ghi thành công | Gửi lại cùng đăng ký trả đúng mã biên nhận cũ. |
 | DATA-03 | Khôi phục dữ liệu mẫu | Đối chiếu được biên nhận và sĩ số, phiên trước khi phục hồi hết hiệu lực. |
 
-Đối với Web Security, [Chương 1 và Bảng 3.3](../Docs/Report.md) xác định các tình huống thực nghiệm. Theo [đề cương](../Docs/layout.md), Chương 6 dùng kiến trúc và chức năng, Chương 7 trình bày OpenSSL cùng hai mô hình tin cậy, Chương 8 ghi kết quả thực tế và giới hạn.
+### 7.2. Báo cáo Web Security
 
-Đối với Pentest, hai máy chủ web là hai thành phần TLS riêng biệt dù dùng cùng URL và chứng chỉ. Một lượt kết nối qua địa chỉ chung chỉ phản ánh nhánh đã phục vụ lượt đó. Hồ sơ cấu hình cần phân biệt Nginx với Apache và ghi phiên bản phần mềm, thư viện TLS, phiên bản cấu hình, thời điểm và dấu vân tay chứng chỉ. Đề môn học yêu cầu báo cáo testssl.sh riêng. Bản thiết kế chưa có kết quả đó.
+[Chương 1 và Bảng 3.3](../Docs/Report.md) xác định các tình huống thực nghiệm. Theo [đề cương](../Docs/layout.md), Chương 6 mô tả kiến trúc và chức năng, Chương 7 trình bày OpenSSL cùng hai mô hình tin cậy, Chương 8 ghi kết quả thực tế và giới hạn.
+
+### 7.3. Báo cáo Pentest
+
+Nhóm lập báo cáo riêng cho đề tài *TLS/SSL Configuration Assessment of Web Servers with testssl.sh*. Công cụ được nêu trong đề là **testssl.sh**.
+
+Nginx và Apache là hai thành phần TLS riêng biệt dù dùng chung URL và chứng chỉ. Một kết nối qua địa chỉ chung chỉ phản ánh nhánh đã phục vụ kết nối đó.
+
+### 7.4. Cập nhật số liệu ở giai đoạn 3
+
+Khi triển khai ở giai đoạn 3, nhóm phải thay mọi giá trị ghi “đề xuất” hoặc “chưa chốt” trong bản thiết kế và tài liệu báo cáo bằng số liệu đo thực tế hoặc thông số đã xác nhận trên hệ thống. Với mỗi tiêu chí, ghi kết quả quan sát được và đối chiếu với điều kiện đạt. Chẳng hạn, ở HA-01, 10 giây là ngưỡng nghiệm thu. Thời gian chuyển nhánh thực tế phải được ghi riêng để so sánh với ngưỡng này.
 
 ## 8. Thứ tự triển khai ở giai đoạn 3
 

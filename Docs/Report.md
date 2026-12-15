@@ -463,7 +463,25 @@ An expired certificate can also make a working portal unavailable to students. A
 
 A reverse proxy accepts requests on behalf of an application server. For the grades page, the proxy handles two independent TLS connections. The browser sees only the first [[32]][rfc9440].
 
-![The browser requests grades over HTTPS connection A. The proxy decrypts the request and forwards it over connection B. The application checks permissions. The proxy decrypts the reply from B and sends it back over A.](images/reverse-proxy.svg)
+```mermaid
+sequenceDiagram
+    accTitle: HTTPS connections through a reverse proxy
+    accDescr: The browser and proxy use HTTPS connection A. The proxy and application server use a separate HTTPS connection B. The proxy decrypts the request and response, and the application checks access to the grades.
+    participant B as Browser
+    participant P as Reverse proxy
+    participant S as Application server
+
+    Note over B: Verify proxy certificate
+    B->>P: A (HTTPS) - GET /grades?term=2
+    Note over P: Decrypt and route request
+    Note over P: Verify server certificate
+    P->>S: B (HTTPS) - Forward request
+    Note over S: Decrypt request
+    Note over S: Check authorization
+    S-->>P: B (HTTPS) - Return grades
+    Note over P: Decrypt response
+    P-->>B: A (HTTPS) - Deliver grades
+```
 
 *Figure 5.2. The reverse proxy acts as the server on HTTPS connection A and the client on HTTPS connection B. Solid arrows show the request and dashed arrows show the response [[32]][rfc9440].*
 

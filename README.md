@@ -1,13 +1,13 @@
 # Web Security: SSL/TLS
 
-Tài liệu tìm hiểu SSL/TLS, từ nền tảng mật mã và chứng chỉ số đến cách giao thức hoạt động, ứng dụng và các vấn đề bảo mật.
+Đồ án nghiên cứu cách SSL/TLS bảo vệ kết nối HTTPS qua mô hình cổng sinh viên dùng Nginx và Apache trên WSL 2.
 
-## Nội dung
-
-- [Tổng quan SSL/TLS](Docs/SSL-TLS-Report.md)
-- [Mật mã và chứng chỉ số trong TLS](Docs/Cryptography-and-Digital-Certificates-in-TLS/Cryptography-and-Digital-Certificates-in-TLS.md)
-- [Cách SSL/TLS hoạt động](Docs/SSL-TLS-Operation/SSL-TLS-Operation.md)
-- [Ứng dụng và bảo mật SSL/TLS](Docs/SSL-TLS-Applications-Security/SSL-TLS-Applications-Security.md)
+| Tài liệu | Nội dung |
+|---|---|
+| [Report](Docs/Report.md) | Kiến trúc, cơ chế hoạt động và ứng dụng của SSL/TLS |
+| [Tech Stack](implement/Tech-Stack.md) | Công nghệ đề xuất cho từng thành phần |
+| [System Design](implement/System-Design.md) | Kiến trúc cổng sinh viên, luồng dữ liệu và tiêu chí nghiệm thu |
+| [Pentest](implement/System-Design.md#73-báo-cáo-pentest) | Phạm vi báo cáo riêng của môn Pentest |
 
 ## Quy tắc commit và merge
 

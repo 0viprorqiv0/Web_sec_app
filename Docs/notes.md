@@ -2,6 +2,73 @@
 
 Nhóm dùng [layout.md](layout.md) để xác định nội dung và số trang từng chương. Khi viết tiếng Anh, tham khảo cách người 4 dùng ví dụ trong [SSL/TLS Applications and Security](SSL-TLS-Applications-Security/SSL-TLS-Applications-Security.md) và cách chuyển ý trong [Introduction](Report.md#1-introduction).
 
+## Cách trình bày tài liệu Markdown
+
+Người đọc nên biết tài liệu giải quyết vấn đề gì ngay trong đoạn mở đầu. Với [bản thiết kế hệ thống](../implement/System-Design.md), hãy nêu tình huống sinh viên đang đăng ký học phần khi một máy chủ dừng hoạt động. Từ đó, giải thích cách hệ thống giữ phiên đăng nhập và tránh ghi nhận hai lần.
+
+### Bố cục và phân cấp
+
+- Với tài liệu độc lập, dùng một tiêu đề `#` cho toàn tệp, `##` cho phần chính và `###` cho mục con. Đi từng cấp và đặt một dòng trống trước, sau mỗi tiêu đề. Riêng [Report.md](Report.md) dùng `#` cho từng chương theo đề cương.
+- Đặt tiêu đề theo điều người đọc cần tìm. Chẳng hạn, “Duy trì phiên khi đổi máy chủ” cụ thể hơn “Xử lý nâng cao”.
+- Mỗi đoạn trình bày một ý. Khi giải thích một quyết định thiết kế, nêu lựa chọn, lý do và giới hạn. Khi báo cáo kết quả, nêu điều kiện, quan sát và kết luận có thể rút ra.
+- Với tệp dài, đặt mục lục liên kết đến các phần chính sau đoạn mở đầu. Kiểm tra lại liên kết khi đổi tên hoặc đánh số lại tiêu đề.
+
+### Chọn cách trình bày
+
+| Nội dung | Cách trình bày | Ví dụ trong dự án |
+|---|---|---|
+| Các ý ngang hàng | Danh sách dùng dấu `-` | Thành phần của hệ thống |
+| Các bước có thứ tự | Danh sách đánh số | Trình tự triển khai |
+| Các trường hợp có cùng tiêu chí | Bảng có tiêu đề cột và đơn vị đo | Thời gian chuyển nhánh (giây) |
+| Quan hệ giữa thành phần | Sơ đồ kiến trúc | Trình duyệt, HAProxy và hai máy chủ web |
+| Trao đổi theo thời gian | Sơ đồ tuần tự | Quá trình đăng nhập và tải lịch học |
+| Chi tiết cần kiểm tra trước khi nộp | Danh sách dùng `- [ ]` | Liên kết, chú thích hình, số liệu |
+
+Giữ bảng đủ hẹp để đọc trên màn hình nhỏ. Nếu một ô cần cả đoạn giải thích, chuyển phần giải thích xuống dưới bảng. Tách các khối văn bản, bảng, danh sách và sơ đồ bằng một dòng trống.
+
+### Chữ, mã nguồn và hình minh họa
+
+- Dùng **chữ đậm** cho ý chính cần tìm nhanh, *chữ nghiêng* cho chú thích hình. Đặt tên tệp, biến, đường dẫn và giá trị chính xác trong dấu nháy ngược, chẳng hạn `System-Design.md`, `/login` và `localhost`.
+- Đặt mã nhiều dòng trong khối có nhãn ngôn ngữ như `yaml`, `json` hoặc `mermaid`. Tách kết quả thực thi sang khối `text` để người đọc biết phần nào cần sao chép.
+- Dùng liên kết có tên mô tả đích đến, chẳng hạn `[Đề cương báo cáo](layout.md)`. Với tệp trong dự án, tính đường dẫn tương đối từ tệp đang viết để liên kết dùng được trên máy khác.
+- Giới thiệu mục đích của hình trước khi chèn. Với ảnh, viết văn bản thay thế mô tả thông tin chính. Dưới hình, đánh số và nêu điều đáng chú ý. Với Mermaid, áp dụng [quy tắc sơ đồ](#quy-tắc-sơ-đồ-mermaid) bên dưới.
+
+### Mẫu cho một mục thiết kế
+
+Đoạn Markdown dưới đây minh họa cách tách quyết định thiết kế, mục tiêu và kết quả đo. Có thể sao chép vào một tài liệu độc lập rồi thay nội dung theo chủ đề.
+
+````markdown
+## Duy trì phiên khi đổi máy chủ
+
+Sinh viên cần tiếp tục xem thời khóa biểu khi một máy chủ web dừng bảo trì.
+Hai bản ứng dụng cùng đọc phiên đăng nhập từ PostgreSQL. Nếu PostgreSQL
+ngừng phục vụ, cả hai bản đều mất khả năng xác minh phiên.
+
+### Luồng xử lý
+
+```mermaid
+flowchart LR
+    session{Valid Session?} -->|Yes| load[Load Timetable]
+    session -->|No| login[Show Login Form]
+```
+
+*Hình 1. Ứng dụng xác minh phiên trước khi tải thời khóa biểu.*
+
+### Tiêu chí nghiệm thu
+
+| Tiêu chí | Mục tiêu | Kết quả thực tế |
+|---|---|---|
+| Thời gian chuyển nhánh | Tối đa 10 giây | Chưa đo |
+| Phiên còn hạn | Sinh viên tiếp tục xem lịch | Chưa kiểm tra |
+````
+
+### Kiểm tra trước khi chia sẻ
+
+- [ ] Đọc riêng các tiêu đề vẫn hiểu được mạch nội dung.
+- [ ] Mở bản xem trước để kiểm tra bảng, khối mã, dấu tiếng Việt và đường nối trên sơ đồ.
+- [ ] Mở thử liên kết nội bộ, kiểm tra đường dẫn ảnh và đối chiếu số hình với phần mô tả.
+- [ ] Phân biệt số liệu đã đo với mục tiêu thiết kế. Đặt nguồn gần nhận định cần dẫn chứng.
+
 ## Văn phong tiếng Anh
 
 - Viết tự nhiên, dễ hiểu, phù hợp với báo cáo học thuật. Ưu tiên câu ngắn, mỗi câu diễn đạt một ý chính.
