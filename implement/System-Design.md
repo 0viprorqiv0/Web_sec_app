@@ -254,13 +254,13 @@ Volume PostgreSQL giữ dữ liệu khi tạo lại container. Trước buổi d
 
 ### 7.2. Báo cáo Web Security
 
-[Chương 1 và Bảng 3.3](../Docs/Report.md) xác định các tình huống thực nghiệm. Theo [đề cương](../Docs/layout.md), Chương 6 mô tả kiến trúc và chức năng, Chương 7 trình bày OpenSSL cùng hai mô hình tin cậy, Chương 8 ghi kết quả thực tế và giới hạn.
+[Chương 1 và Bảng 3.3](../Docs/Report.md) xác định các tình huống thực nghiệm. Theo [đề cương](../Docs/research/layout.md), Chương 6 mô tả kiến trúc và chức năng, Chương 7 trình bày OpenSSL cùng hai mô hình tin cậy, Chương 8 ghi kết quả thực tế và giới hạn.
 
 ### 7.3. Báo cáo Pentest
 
-Nhóm lập báo cáo riêng cho đề tài *TLS/SSL Configuration Assessment of Web Servers with testssl.sh*. Công cụ được nêu trong đề là **testssl.sh**.
+Nhóm lập [Báo cáo Pentest](../Docs/Pentest-Report.md) riêng cho đề tài *TLS/SSL Configuration Assessment of Web Servers with testssl.sh*, tuân thủ [Phạm vi & Quy tắc kiểm thử (RoE)](../Docs/Pentest-Rules-of-Engagement.md), [Cẩm nang testssl.sh & Q&A](../Docs/TestSSL-Runbook-and-Defense-QA.md) và [hướng dẫn lab thực nghiệm](README.md). Công cụ được nêu trong đề là **testssl.sh**.
 
-Nginx và Apache là hai thành phần TLS riêng biệt dù dùng chung URL và chứng chỉ. Một kết nối qua địa chỉ chung chỉ phản ánh nhánh đã phục vụ kết nối đó.
+Cần phân biệt ranh giới giữa hai học phần: HAProxy ở chế độ TCP vòng tròn trên cổng `:443` chỉ phục vụ minh họa khả năng sẵn sàng và chuyển nhánh (HA/failover) của mô hình Web Security, **không dùng làm mục tiêu quét cho `testssl.sh`**. Do `testssl.sh` mở hàng chục đến hàng trăm kết nối TCP riêng lẻ trong một lượt đánh giá, việc quét qua cổng `:443` của HAProxy sẽ trộn lẫn các probe giữa Nginx và Apache vào cùng một kết quả. Vì vậy, đánh giá cấu hình TLS bằng `testssl.sh` bắt buộc quét trực tiếp từng máy chủ độc lập (`nginx-baseline:8443`, `apache-baseline:8444`, `nginx-hardened:9443`, `apache-hardened:9444` trong [implement/compose.yaml](compose.yaml)) để tránh nhiễu giữa hai nhánh và tạo được đối chiếu Baseline vs. Hardened rõ ràng.
 
 ### 7.4. Cập nhật số liệu ở giai đoạn 3
 

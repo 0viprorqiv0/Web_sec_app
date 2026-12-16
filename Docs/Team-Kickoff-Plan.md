@@ -1,0 +1,95 @@
+# Kế hoạch Khởi động Giai đoạn 3 — Lab `testssl.sh`, Báo cáo & Bảo vệ
+
+Tài liệu hướng dẫn nhóm 4 thành viên triển khai nhanh Giai đoạn 3 cho đề tài Pentest **"TLS/SSL Configuration Assessment of Web Servers with testssl.sh"**, đồng thời giữ sạch cấu trúc tài liệu Web Security hiện có.
+
+---
+
+## 1. Bối cảnh và nguyên tắc bắt buộc trước khi chạy Lab
+
+1. **Tách rõ phạm vi 2 môn học:**
+   - **Pentest (`testssl.sh`):** Trọng tâm là đánh giá cấu hình TLS/SSL của **Nginx** và **Apache** qua 4 endpoint tách biệt (`nginx-baseline:8443`, `apache-baseline:8444`, `nginx-hardened:9443`, `apache-hardened:9444`), cộng thêm cổng HTTP đối chứng (`:8080`).
+   - **Web Security (`Report.md`, `System-Design.md`):** Trình bày lý thuyết TLS và thiết kế cổng sinh viên HAProxy/Flask/PostgreSQL. **Lưu ý:** Không quét `testssl.sh` qua HAProxy `:443` round-robin vì nhiều kết nối liên tiếp sẽ rẽ sang cả Nginx lẫn Apache, làm sai lệch kết quả.
+2. **Làm việc trong WSL 2 `ext4`:**
+   - Không chạy `gen-certs.sh`, `docker compose`, hoặc `run-testssl.sh` trực tiếp từ đường dẫn Windows có dấu cách (`/mnt/c/.../pentest prj/...`) do NTFS DrvFs gán quyền `0777` (hỏng `chmod 600` private key) và không hỗ trợ Unix socket.
+   - Hãy clone/copy repo vào `~/projects/Web_sec_app` trong Ubuntu WSL 2 trước khi chạy thực nghiệm.
+3. **Không tự bịa số liệu:** Mọi bảng điểm, log và bằng chứng trong [Pentest-Report.md](Pentest-Report.md) phải xuất phát từ đầu ra `-oA` và lệnh kiểm tra thủ công thực tế trên lab.
+
+---
+
+## 2. Phân công 4 thành viên (Role Split)
+
+| Thành viên | Phụ trách kỹ thuật | Tệp sở hữu chính | Đầu ra bàn giao |
+|---|---|---|---|
+| **Member 1 — Team Lead / Infra & Integration** | Dựng lab Compose, Flask app tối giản, Local Root CA & chứng chỉ SAN `localhost` + `127.0.0.1`; rà soát PR | `README.md`, `implement/compose.yaml`, `implement/app/*`, `implement/certs/gen-certs.sh`, tích hợp `Report.md` | 5 container chạy healthy; `ca.crt`/`fullchain.pem` hợp lệ; cấu trúc `Docs/` gọn sạch |
+| **Member 2 — Nginx Target & `testssl.sh` Automation** | Cấu hình `nginx-baseline` (yếu có chủ đích qua `@SECLEVEL=0`) và `nginx-hardened`; vận hành script quét | `implement/nginx/*`, `implement/scripts/run-testssl.sh` | Bộ `-oA` (`.json`, `.html`, `.csv`, `.log`) cho `:8443` và `:9443` |
+| **Member 3 — Apache Target & Manual PoC Verification** | Cấu hình `apache-baseline` (`@SECLEVEL=0`) và `apache-hardened`; xác minh thủ công chứng minh lỗi thật | `implement/apache/*`, `implement/scripts/verify-poc.sh` | Bộ `-oA` cho `:8444` và `:9444`; log `openssl s_client`, `curl -I`, `tshark` (nếu dùng) |
+| **Member 4 — Pentest Report, Triage & Slides** | Viết báo cáo Pentest, CVSS v3.1, phân loại false positives, đối chiếu Before/After và làm slide + kịch bản Q&A | `Docs/Pentest-Report.md`, `Docs/Pentest-Rules-of-Engagement.md`, slide thuyết trình | Báo cáo Pentest hoàn chỉnh không còn `[Chờ đo thực tế]` / `[Chờ đo]` / `[Chờ re-test]`, slide 10–12 trang, bộ Q&A |
+
+Chi tiết quy tắc nhánh, PR và cảnh báo kỹ thuật xem tại [CONTRIBUTING.md](../CONTRIBUTING.md) và [AGENTS.md](../AGENTS.md).
+
+---
+
+## 3. Lộ trình triển khai Giai đoạn 3 (Milestones)
+
+| Mốc | Công việc chính | Lệnh / Tài liệu tham chiếu | Tiêu chí hoàn thành (Gate) |
+|---|---|---|---|
+| **M1 — Setup Lab & Xác nhận cấu trúc `Docs/`** | Clone sang `ext4` WSL 2; sinh CA/cert; dựng 5 container; kiểm tra tài liệu chính ở `Docs/` và bản lưu trữ tại [Docs/research/](research/README.md) | `implement/README.md`, `implement/certs/gen-certs.sh` | `docker compose ps` đủ 5 service `Up`; truy cập được 4 cổng HTTPS |
+| **M2 — Quét Baseline & Manual PoCs** | Chạy `testssl.sh --full` trên `:8443` và `:8444`; chạy `verify-poc.sh` lấy bằng chứng thủ công | `implement/scripts/run-testssl.sh`, [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md) | Có đủ `.json/.html/.log` và PoC `openssl s_client -tls1` / weak cipher / missing HSTS |
+| **M3 — Quét Hardened & Đối chiếu** | Chạy `testssl.sh --full --add-ca` trên `:9443` và `:9444`; kiểm tra lại từng lỗ hổng để xác nhận `PASS` | `implement/nginx/hardened.conf`, `implement/apache/hardened.conf` | TLS 1.0/1.1 bị từ chối, chỉ còn TLS 1.2 (AEAD+ECDHE) & TLS 1.3, có HSTS, tắt `0-RTT` |
+| **M4 — Báo cáo, Slide & Diễn tập** | Điền số liệu thật vào `Pentest-Report.md`; thực hiện triage false positives (`BREACH`, `BEAST`, `SWEET32`); diễn tập demo 5 phút | [Pentest-Report.md](Pentest-Report.md), [Pentest-Rules-of-Engagement.md](Pentest-Rules-of-Engagement.md) | 0 chỗ `[Chờ đo thực tế]` / `[Chờ đo]` / `[Chờ re-test]`, mọi link hợp lệ, chạy thử demo dưới 5 phút |
+
+### Pre-flight & Troubleshooting Gate (Bắt buộc kiểm tra trước M2 / M3)
+
+Thực hiện toàn bộ lệnh từ thư mục gốc trên vùng `ext4` WSL 2 (`cd ~/projects/Web_sec_app`):
+
+1. **Xác nhận chứng chỉ PKI 2 tầng đã tạo:** `ls -l implement/certs/out/ca.crt implement/certs/out/fullchain.pem` (nếu thiếu: `chmod +x implement/certs/gen-certs.sh implement/scripts/*.sh && ./implement/certs/gen-certs.sh`).
+2. **Xác nhận 5 container đang chạy khỏe:** `docker compose -f implement/compose.yaml ps` — tất cả `portal`, `nginx-baseline`, `apache-baseline`, `nginx-hardened`, `apache-hardened` đều phải ở trạng thái `Up` (`healthy`).
+3. **Xác nhận công cụ sẵn sàng:** `testssl.sh --version` (hoặc `~/testssl.sh/testssl.sh --version`), `openssl version`, `jq --version`, `curl --version`.
+4. **Xử lý nhanh sự cố WSL 2 thường gặp:**
+   - *Lỗi `localhost` trỏ IPv6 `::1` gây `Connection refused` / treo probe:* Truyền thêm `--ip 127.0.0.1` cho wrapper (`./implement/scripts/run-testssl.sh --fast --ip 127.0.0.1`), hoặc `--ip=127.0.0.1` khi gọi `testssl.sh` trực tiếp.
+   - *Lỗi `Permission denied` trên `.sh` hoặc `\r` (`CRLF`):* Chạy `chmod +x implement/certs/gen-certs.sh implement/scripts/run-testssl.sh implement/scripts/verify-poc.sh`; đảm bảo đã copy/clone sang `~/projects/Web_sec_app` (không chạy từ `/mnt/c/...`).
+   - *Lỗi `testssl.sh` không tìm thấy file `ca.crt` hoặc PoC `openssl` tự ngắt TLS 1.0:* Luôn đứng ở `~/projects/Web_sec_app` và dùng `OPENSSL_CONF=implement/nginx/openssl-legacy.cnf` khi test PoC TLS 1.0/1.1.
+
+---
+
+## 4. Cấu trúc `Docs/` và kho lưu trữ `Docs/research/`
+
+Các bản nháp lý thuyết và hướng dẫn biên tập Giai đoạn 1–2 đã được chuyển vào `Docs/research/` (xem [Docs/research/README.md](research/README.md)) để giảng viên/người chấm nhận diện ngay đâu là báo cáo chính tại `Docs/`:
+
+| Nhóm tệp | Vị trí hiện tại | Vai trò |
+|---|---|---|
+| `Pentest-Report.md`, `Pentest-Rules-of-Engagement.md`, `TestSSL-Runbook-and-Defense-QA.md`, `Team-Kickoff-Plan.md` | Trực tiếp trong `Docs/` | **Bộ tài liệu chính môn Pentest** — cập nhật số liệu thực nghiệm đầy đủ vào đây. |
+| `Report.md` | Trực tiếp trong `Docs/` | **Báo cáo chính môn Web Security** — giữ sạch Ch. 1–5; bổ sung Phần II (Ch. 6–9) khi hoàn thiện bài Web Security. |
+| `SSL-TLS-Report.md`, `layout.md`, `notes.md` | Đã chuyển vào `Docs/research/` | Tài liệu tổng hợp cũ, đề cương 30 trang và quy ước viết nháp nội bộ. |
+| `SSL-TLS-Operation/`, `Cryptography-and-Digital-Certificates-in-TLS/`, `SSL-TLS-Applications-Security/` | Đã chuyển vào `Docs/research/` | 3 bài nghiên cứu nền tảng của thành viên dùng để tham khảo nội bộ; đã tách khỏi các tệp nộp chính ở `Docs/`. |
+| `images/*.svg` và `reverse-proxy.mmd` | Đã chuyển vào `Docs/research/images/` | Bộ sơ đồ SVG tách rời (trong khi `Report.md` đang nhúng trực tiếp sơ đồ Mermaid và 2 PNG đã cập nhật đường dẫn sang `research/...`). |
+
+---
+
+## 5. Kịch bản Demo Trực tiếp khi Bảo vệ (Live Defense Plan — 5 phút)
+
+> **Nguyên tắc vàng:** Một lần chạy `testssl.sh` đầy đủ (đặc biệt cờ `-e` quét toàn bộ cipher) có thể mất nhiều phút cho mỗi endpoint. **Tuyệt đối không** chạy full scan cho cả 4 máy chủ trực tiếp trên bục bảo vệ.
+
+### Chuẩn bị trước buổi chấm
+1. Chạy trước `run-testssl.sh --full` trên WSL 2 để tạo sẵn bộ HTML/JSON/log cho cả 4 endpoint (`nginx-baseline`, `apache-baseline`, `nginx-hardened`, `apache-hardened`).
+2. Mở sẵn 2 cặp báo cáo `.html` trên trình duyệt (Baseline vs. Hardened) để so sánh trực quan ngay khi giảng viên hỏi.
+3. Chuẩn bị sẵn bản lưu dự phòng (log + HTML) ngoài vùng bị `.gitignore` trên máy trình chiếu phòng trường hợp Docker hoặc mạng gặp sự cố.
+
+### Trình tự demo trực tiếp (~4–5 phút — chạy tất cả từ `cd ~/projects/Web_sec_app`)
+1. **Bước 1 (30s) — Xác nhận lab đang chạy:** Chạy `docker compose -f implement/compose.yaml ps` cho thấy đủ 5 container (`portal`, `nginx-baseline`, `apache-baseline`, `nginx-hardened`, `apache-hardened`) đều `Up` (`healthy`).
+2. **Bước 2 (60–90s) — Quét nhanh có mục tiêu (Targeted Fast Scan):** Chạy `./implement/scripts/run-testssl.sh --fast --target nginx-baseline` (hoặc thêm `--ip 127.0.0.1` nếu WSL 2 vướng IPv6; cờ `-p -P -U -h --add-ca`, không dùng `-e`) để chứng minh `testssl.sh` phát hiện trực tiếp TLS 1.0/1.1, cipher yếu và thiếu HSTS.
+3. **Bước 3 (60s) — Manual PoC chứng minh khả năng khai thác & khắc phục:** Chạy `./implement/scripts/verify-poc.sh` (hoặc chạy tay 3 lệnh trọng tâm từ `~/projects/Web_sec_app`):
+   - `OPENSSL_CONF=implement/nginx/openssl-legacy.cnf openssl s_client -connect 127.0.0.1:8443 -servername localhost -tls1 -cipher 'DEFAULT:@SECLEVEL=0' </dev/null` -> handshake TLS 1.0 thành công (Baseline lỗ).
+   - `OPENSSL_CONF=implement/nginx/openssl-legacy.cnf openssl s_client -connect 127.0.0.1:9443 -servername localhost -tls1 -cipher 'DEFAULT:@SECLEVEL=0' </dev/null` -> bị từ chối (Hardened đạt).
+   - `curl -I --cacert implement/certs/out/ca.crt https://localhost:9443` -> xác thực thành công qua Root CA lab (không dùng `-k`) và hiện header `Strict-Transport-Security`.
+4. **Bước 4 (60s) — Trình bày báo cáo HTML đã lưu sẵn:** Mở file `.html` full scan của Nginx & Apache trong `implement/pentest-results/raw/` để chỉ chi tiết cipher suite, đánh giá lỗ hổng (`BREACH` triage, `SWEET32`, `ROBOT`, v.v.) và đối chiếu khắc phục.
+
+---
+
+## 6. Definition of Done (DoD) trước khi nộp bài
+
+- [ ] **Lab sạch & tái lập được:** Copy sang thư mục mới trên WSL 2 `ext4`, chạy `gen-certs.sh` + `docker compose up -d --build` + `run-testssl.sh --fast` + `verify-poc.sh` không lỗi.
+- [ ] **Dữ liệu thật 100%:** Toàn bộ bảng trong [Pentest-Report.md](Pentest-Report.md) phản ánh đúng output từ `implement/pentest-results/raw/` và `verify-poc.sh`; không còn dòng `[Chờ đo thực tế]`, `[Chờ đo]` hay `[Chờ re-test]`.
+- [ ] **Bảo mật Git:** `git status` không chứa `*.key`, `*.pem`, `*.crt`, `.env`, `implement/certs/out/` hay `implement/pentest-results/raw/`.
+- [x] **Sắp xếp tài liệu nghiên cứu:** Các bản nháp lý thuyết, `layout.md`, `notes.md` và SVG rời đã được lưu trữ gọn vào [Docs/research/](research/README.md).
+- [ ] **Tài liệu nhất quán:** Tất cả link nội bộ hoạt động và slide bảo vệ bám đúng bộ Q&A trong [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md).

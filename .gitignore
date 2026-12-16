@@ -7,13 +7,18 @@
 compose.local.yaml
 compose.local.yml
 
-# Private keys and local secrets
+# Private keys, local certificates and secrets
 *.key
 *.key.pem
 *-key.pem
+*.pem
+*.crt
+*.csr
+*.srl
 *.p12
 *.pfx
 /implement/secrets/
+/implement/certs/out/
 
 # Python and Flask
 .venv/
@@ -30,11 +35,12 @@ __pycache__/
 .coverage.*
 htmlcov/
 
-# Local runtime data
+# Local runtime data and raw pentest outputs
 *.log
 *.sock
 *.pid
 /implement/pgdata/
+/implement/pentest-results/raw/
 
 # OS metadata
 .DS_Store
