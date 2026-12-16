@@ -1,0 +1,34 @@
+{% macro filters(export=false,dates=false) %}
+<div class="filters"><input type="search" aria-label="Tìm kiếm" placeholder="Tìm kiếm theo mã hoặc tên…">
+{% if dates %}<input type="date" aria-label="Từ ngày"><input type="date" aria-label="Đến ngày">{% endif %}
+{% for key,label in kwargs.items() %}<select data-key="{{ key }}" aria-label="{{ label }}"><option value="">{{ label }}</option></select>{% endfor %}
+<button class="secondary" data-clear>Xóa lọc</button>
+<a class="btn secondary" href="{{ request.full_path }}">Làm mới</a>
+{% if export %}<button data-export>Xuất CSV</button>{% endif %}</div>
+{% endmacro %}
+{% macro badge(value) %}
+<span class="badge {{ 'warn' if value in ['Còn 1 chỗ','Trùng lịch','Sắp đầy'] else 'bad' if value in ['Đã hết chỗ','Tạm đóng','Đã hủy','Tạm khóa'] else 'blue' if value=='Còn chỗ' }}">{{ value }}</span>
+{% endmacro %}
+{% macro capacity(c) %}<span>{{ c.used }}/{{ c.capacity }}</span><progress value="{{ c.used }}" max="{{ c.capacity }}"></progress>{% endmacro %}
+{% macro stats(items) %}<div class="stats">{% for label,value in items %}<div class="card"><small>{{ label }}</small><b>{{ value }}</b></div>{% endfor %}</div>{% endmacro %}
+{% macro pager(number,has_more,course=false) %}
+{% if number>1 or has_more %}
+<div class="actions">
+{% set prefix='?tab=events&p=' if course else '?p=' %}
+{% if number>1 %}<a href="{{ prefix }}{{ number-1 }}">Trang trước</a>{% endif %}
+<span>Trang {{ number }} · Bộ lọc và CSV áp dụng cho trang này</span>
+{% if has_more %}<a href="{{ prefix }}{{ number+1 }}">Trang sau</a>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+{% macro timeline(events,admin=false,audit=false,number=1,has_more=false,course=false) %}
+{{ pager(number,has_more,course) }}
+<div class="scroll"><table><thead><tr><th>Thời gian</th>{% if admin %}<th>Người thực hiện</th>{% endif %}<th>{{ 'Đối tượng' if audit else 'Học phần' }}</th><th>Hành động</th><th>Kết quả</th><th>{{ 'Chi tiết' if admin else 'Biên nhận' }}</th></tr></thead>
+<tbody>{% for e in events %}<tr data-row data-date="{{ e.event_day }}" data-course="{{ e.target }}" data-result="{{ e.outcome }}" data-action="{{ e.action }}" data-role="{{ 'Quản trị viên' if e.role=='admin' else 'Sinh viên' }}">
+<td>{{ e.stamp }}</td>{% if admin %}<td>{{ e.full_name }}<small>{{ e.student_code }}</small></td>{% endif %}
+<td>{{ e.target }}{% if e.detail %}<small>{{ e.detail.title }}</small>{% endif %}</td><td>{{ e.action }}</td><td>{{ badge(e.outcome) }}</td>
+<td>{% if admin %}<button class="secondary" data-open="event{{ e.id }}">Chi tiết</button>
+<dialog id="event{{ e.id }}"><h2>{{ e.action }} · {{ e.target }}</h2><p>{{ e.full_name }} · {{ e.student_code }}</p>{{ badge(e.outcome) }}<p>{{ e.stamp }} · {{ e.branch or 'Dữ liệu ban đầu' }}{% if e.elapsed!=none %} · {{ e.elapsed }} ms{% endif %}</p>{% if e.receipt %}<code>{{ e.receipt }}</code>{% endif %}<button data-close>Đóng</button></dialog>
+{% elif e.receipt and e.action=='Đăng ký' %}<a href="/receipts/{{ e.receipt }}">Xem biên nhận</a>{% else %}—{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">Chưa có hoạt động.</td></tr>{% endfor %}</tbody></table></div>
+{% endmacro %}

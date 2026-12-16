@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% from 'shared.html' import stats,filters,badge,timeline,capacity,pager %}
+{% set title={'admin':'Tổng quan hệ thống','students':'Quản lý sinh viên','courses':'Quản lý học phần','course':'Chi tiết học phần','registrations':'Quản lý đăng ký','logs':'Nhật ký hoạt động','demo':'Quản lý dữ liệu demo'}[page] %}
+{% macro edit(kind,r=none) %}
+{% set student=kind=='student' %}
+{% set name='sinh viên' if student else 'học phần' %}
+<button data-open="edit{{ r.id if r else kind }}" class="{{ 'secondary' if r else '' }}">{{ 'Chỉnh sửa' if r else '+ Thêm '~name }}</button>
+<dialog id="edit{{ r.id if r else kind }}"><form method="post" action="/admin/save/{{ kind }}">
+{{ csrf() }}<input type="hidden" name="id" value="{{ r.id if r else '' }}"><h2>{{ 'Chỉnh sửa' if r else 'Thêm' }} {{ name }}</h2>
+<label>Mã {{ name }}<input name="code" required pattern="{{ 'SV[A-Za-z0-9]+' if student else '[A-Za-z][A-Za-z0-9\-]+' }}" maxlength="20" {% if r %}readonly value="{{ r.student_code if student else r.course_code }}"{% endif %}></label>
+{% if student %}
+{% for k,l,val in [('name','Họ và tên',r.full_name),('email','Email',r.email),('class','Lớp',r.class_name),('major','Ngành học',r.major)] %}
+<label>{{ l }}<input name="{{ k }}" type="{{ 'email' if k=='email' else 'text' }}" value="{{ val if r else '' }}" required maxlength="{{ 40 if k=='class' else 100 }}"></label>{% endfor %}
+{% if not r %}<label>Mật khẩu ban đầu<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+{% else %}<label class="check"><input type="checkbox" name="active" {% if r.active %}checked{% endif %}>Đang hoạt động</label>{% endif %}
+{% else %}
+<label>Tên học phần<input required name="title" maxlength="100" value="{{ r.title if r else '' }}"></label>
+<div class="pair"><label>Tín chỉ<input required name="credits" type="number" min="1" max="20" value="{{ r.credits if r else 3 }}"></label>
+<label>Sức chứa<input name="capacity" type="number" required min="{{ r.used or 1 if r else 1 }}" max="10000" value="{{ r.capacity if r else 30 }}"></label></div>
+<label>Ngày học<select name="day">{% for d in range(2,8) %}<option value="{{ d }}" {% if r and r.day==d %}selected{% endif %}>Thứ {{ d }}</option>{% endfor %}</select></label>
+<div class="pair">{% for key,label,t in [('start','Bắt đầu',r.start if r else 450),('end','Kết thúc',r.end if r else 570)] %}<label>{{ label }}<input type="time" name="{{ key }}" required min="07:00" max="17:30" value="{{ '%02d:%02d'|format(t//60,t%60) }}"></label>{% endfor %}</div>
+<label class="check"><input type="checkbox" name="opened" {% if not r or r.opened %}checked{% endif %}>Mở đăng ký</label>
+{% endif %}
+<div class="actions"><button class="secondary" type="button" data-close>Quay lại</button><button>Lưu thay đổi</button></div></form></dialog>
+{% endmacro %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="bar heading"><div><h1>{{ title }}</h1><p>{{ 'Theo dõi các giao dịch và kết quả đăng ký học phần.' if page=='registrations' else 'Học kỳ 1 · Năm học 2026–2027' }}</p></div>
+{% if page=='students' %}{{ edit('student') }}{% elif page=='courses' %}{{ edit('course') }}{% elif selected %}<a href="/admin/courses">← Danh sách học phần</a>{{ edit('course',selected) }}{% elif page=='demo' %}{{ badge('Môi trường thực hành') }}{% endif %}</div>
+{% if page=='admin' %}
+{% include 'admin/dashboard.html' %}
+{% elif page=='students' %}
+{% include 'admin/students.html' %}
+{% elif page=='courses' %}
+{% include 'admin/courses.html' %}
+{% elif page=='demo' %}
+{% include 'admin/demo.html' %}
+{% else %}
+{% include 'admin/activity.html' %}
+{% endif %}{% endblock %}

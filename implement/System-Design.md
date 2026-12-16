@@ -126,14 +126,19 @@ Cả hai web server dùng chứng chỉ này làm mặc định, kể cả khi m
 
 ## 3. Chức năng và mô hình dữ liệu
 
-Cổng sinh viên có ba màn hình chính gồm đăng nhập, thời khóa biểu cá nhân và danh sách lớp còn chỗ. Dữ liệu mẫu có hai sinh viên, một học kỳ và một lớp còn đúng một chỗ để minh họa cập nhật đồng thời.
+Cổng Web-Sec có hai vai trò Student và Admin. Flask kiểm tra phiên và quyền theo Blueprint trước khi xử lý yêu cầu. Các route dùng chung có danh sách cho phép riêng. Dữ liệu mẫu có hai sinh viên, một học kỳ và một lớp còn đúng một chỗ để minh họa cập nhật đồng thời.
 
 | Yêu cầu | Xử lý tại ứng dụng | Phản hồi |
 |---|---|---|
-| `GET /login`, `POST /login` | Hiển thị biểu mẫu, xác thực tài khoản mẫu và tạo phiên mới khi thành công. | Chuyển đến thời khóa biểu hoặc hiển thị lỗi chung. |
+| `GET /login`, `POST /login` | Hiển thị biểu mẫu, xác thực tài khoản mẫu và tạo phiên mới khi thành công. | Chuyển đến /dashboard cho Student, /admin cho Admin hoặc hiển thị lỗi chung. |
 | `GET /timetable` | Lấy sinh viên từ phiên đã xác thực và truy vấn lịch học của người đó. | Thời khóa biểu cá nhân. |
 | `GET /sections` | Đọc lịch và số chỗ còn lại của từng lớp. | Danh sách lớp ở thời điểm tải trang. |
 | `POST /enrollments` | Kiểm tra phiên, mã chống CSRF và xử lý đăng ký trong một giao dịch. | Trả biên nhận hoặc thông báo lớp đã đầy. |
+| `GET /dashboard`, `GET /profile`, `GET /history` | Chỉ đọc dữ liệu của sinh viên trong phiên. | Tổng quan, hồ sơ, lịch sử. |
+| `GET /receipts/<uuid>`, `POST /cancel/<uuid>` | Kiểm tra chủ biên nhận và trạng thái lớp khi hủy. | Biên nhận hoặc quay về /sections. |
+| `POST /password` | Đổi mật khẩu và thu hồi các phiên khác. | Quay về hồ sơ hoặc tổng quan. |
+| `GET /admin/*` | Admin xem sinh viên, học phần, danh sách lớp, nhật ký và thống kê. | HTML hoặc revision dạng JSON. |
+| `POST /admin/save/<kind>`, `POST /admin/demo/<op>` | Kiểm tra vai trò, CSRF, dữ liệu và ràng buộc DB. | Quay về trang quản lý tương ứng. |
 | `POST /logout` | Kiểm tra mã chống CSRF, thu hồi phiên trong PostgreSQL và xóa cookie. | Chuyển về trang đăng nhập. |
 
 ```mermaid
@@ -141,7 +146,23 @@ erDiagram
     STUDENT ||--o{ APP_SESSION : opens
     STUDENT ||--o{ ENROLLMENT : makes
     SECTION ||--o{ ENROLLMENT : accepts
+    STUDENT ||--o{ ACTIVITY : performs
+    STUDENT ||--o| AUTH_WINDOW : limits
+    SECTION o|--o{ ACTIVITY : concerns
+    ACTIVITY {
+        bigint id PK
+        datetime happened
+        uuid actor FK
+        string action
+        string outcome
+        string request_id
+        int schema_version
+        string source
+        jsonb detail
+    }
     STUDENT {
+        string role
+        boolean active
         uuid id PK
         string student_code UK
         string password_hash
@@ -156,6 +177,9 @@ erDiagram
         string course_code
         string term
         string time_slot
+        int weekday
+        int start_minute
+        int end_minute
         int capacity
     }
     ENROLLMENT {
@@ -168,7 +192,7 @@ erDiagram
 
 *Hình 3. Một bản ghi đăng ký liên kết sinh viên với lớp học phần. Biên nhận cho phép đối chiếu lại kết quả khi phản hồi bị gián đoạn.*
 
-Hai ứng dụng dùng chung bảng phiên. Trình duyệt giữ mã phiên ngẫu nhiên trong [cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie) có `Secure`, `HttpOnly`, `SameSite=Lax` và `Path=/`. Cơ sở dữ liệu chỉ lưu giá trị băm của mã phiên. Với thời hạn đề xuất 30 phút kể từ lúc đăng nhập, cả hai nhánh phải từ chối phiên đã hết hạn hoặc đã đăng xuất. Định danh sinh viên luôn lấy từ phiên phía máy chủ.
+Hai ứng dụng dùng chung bảng phiên. Trình duyệt giữ mã phiên ngẫu nhiên trong [cookie](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie) có `Secure`, `HttpOnly`, `SameSite=Lax` và `Path=/`. Cơ sở dữ liệu chỉ lưu giá trị băm của mã phiên. Với thời hạn 30 phút kể từ lúc đăng nhập, cả hai nhánh phải từ chối phiên đã hết hạn hoặc đã đăng xuất. Định danh sinh viên luôn lấy từ phiên phía máy chủ.
 
 **Phiên đăng nhập độc lập với kết nối TLS.** Trình duyệt có thể bắt tay TLS mới với Apache và tiếp tục xem thời khóa biểu đã mở qua Nginx. Hai web server không cần chia sẻ khóa vé phiên TLS. Việc đăng nhập lại chỉ phụ thuộc vào trạng thái phiên ứng dụng còn hợp lệ.
 
@@ -197,7 +221,7 @@ sequenceDiagram
         C->>P: Insert enrollment and commit
         P-->>C: Confirm receipt
     else Section full
-        C->>P: Roll back
+        C->>P: Record rejected request and commit without enrollment
         P-->>C: No seat available
     end
     C-->>B: Show outcome
@@ -207,7 +231,15 @@ sequenceDiagram
 
 Trong giao dịch ở mức cô lập `READ COMMITTED`, ứng dụng [khóa hàng của lớp học phần](https://www.postgresql.org/docs/current/explicit-locking.html#LOCKING-ROWS) trước khi đọc lại số chỗ. Mọi thao tác thay đổi sĩ số phải theo cùng quy tắc. Ứng dụng ưu tiên tìm đăng ký đã tồn tại và kết thúc giao dịch trước khi trả biên nhận cũ. Nếu chưa đăng ký, ứng dụng đếm số bản ghi trong câu truy vấn tiếp theo và chỉ ghi khi còn chỗ. [Ràng buộc duy nhất](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-UNIQUE-CONSTRAINTS) trên cặp `(student_id, section_id)` ngăn hai biên nhận cho cùng một đăng ký.
 
-Nếu mất kết nối sau khi cơ sở dữ liệu đã xác nhận giao dịch, giao diện hiển thị trạng thái chưa xác định và tải lại thời khóa biểu khi có kết nối. Nếu người dùng gửi lại cùng yêu cầu, ứng dụng trả biên nhận đã có. HAProxy không tự phát lại giao dịch. Hệ thống không dùng TLS 0-RTT cho các thao tác thay đổi dữ liệu.
+Nếu mất kết nối sau khi cơ sở dữ liệu đã xác nhận giao dịch, người dùng cần kiểm tra lại lịch hoặc biên nhận khi có kết nối. Nếu người dùng gửi lại cùng yêu cầu, ứng dụng trả biên nhận đã có. HAProxy không tự phát lại giao dịch. Hệ thống không dùng TLS 0-RTT cho các thao tác thay đổi dữ liệu.
+
+### Dữ liệu và nhật ký
+
+- `section.time_slot` giữ nhãn đã phát hành. PostgreSQL kiểm tra định dạng và sinh ba cột số `weekday`, `start_minute` và `end_minute`. Hai khoảng có chung mốc kết thúc và bắt đầu được phép liền nhau.
+- Đăng ký lấy advisory lock dùng chung cho chỉnh sửa lịch, khóa theo sinh viên rồi khóa lớp. Sửa lịch lấy khóa độc quyền và kiểm tra lịch của người đã đăng ký. Sự kiện đăng ký và bộ đếm `registration_totals` cập nhật trong cùng transaction. Revision tính cả yêu cầu không nhận được chỗ và hủy đăng ký.
+- Log truy cập JSON v1 gồm `schema_version`, `source`, `timestamp` có múi giờ, `request_id`, `status` và `elapsed_ms`. Mỗi thành phần đo thời gian tại tầng của mình. Mã request nối sự kiện web, portal và `activity` khi có ghi nghiệp vụ. Log chẩn đoán lỗi DB có thêm loại lỗi và SQLSTATE khi có. Không lưu request body hay cookie trong log.
+- `activity.source` phân biệt `portal`, `enrollment` khi phục dựng biên nhận và `legacy` với bản ghi cũ. Bản ghi cũ có thể thiếu request ID. Trường `detail` giữ snapshot học phần khi ghi. Thời gian hiển thị dùng Asia/Ho_Chi_Minh.
+- Student và Admin có cửa sổ xác thực dùng chung giữa hai nhánh. Mỗi tài khoản có tối đa 10 lượt trong 60 giây kể từ lượt đầu. Sau giới hạn, trả HTTP 429 và Retry-After. Phiên hết hạn sau 30 phút.
 
 ## 5. Hai chế độ vận hành
 

@@ -1,0 +1,4 @@
+{{ stats([('Tổng sinh viên',student_count),('Tổng học phần',courses|length),('Đăng ký hiện tại',courses|sum(attribute='used')),('Học phần đã đầy',courses|selectattr('available','equalto',0)|list|length)]) }}
+<div class="columns"><section class="card"><div class="bar"><h2>Tình trạng sĩ số</h2><a href="/admin/courses">Xem tất cả →</a></div>
+{% for c in courses %}<div class="subject"><a href="/admin/course/{{ c.id }}">{{ c.course_code }} · {{ c.title }}</a><div>{{ capacity(c) }}</div></div>{% endfor %}</section>
+<section class="card"><h2>Đăng ký gần đây</h2>{% for e in history[:5] %}<div class="subject"><div>{{ e.student_code }} · {{ e.target }}<small>{{ e.stamp }}</small></div>{{ badge(e.outcome) }}</div>{% else %}<p>Chưa có lượt đăng ký.</p>{% endfor %}<a href="/admin/registrations">Quản lý đăng ký →</a></section></div>

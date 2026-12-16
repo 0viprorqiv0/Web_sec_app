@@ -1,0 +1,17 @@
+{% if selected %}
+<section class="card"><h2>{{ selected.course_code }} · {{ selected.title }}</h2><p>{{ selected.time_slot }} · {{ selected.credits }} tín chỉ · Còn {{ selected.available }} chỗ</p>{{ capacity(selected) }} {{ badge(selected.state) }}</section>
+<div class="actions heading"><a href="?tab=class" class="btn {{ 'secondary' if request.args.tab=='events' }}">Danh sách sinh viên</a><a href="?tab=events" class="btn {{ 'secondary' if request.args.tab!='events' }}">Lịch sử đăng ký</a></div>
+{% elif page=='registrations' %}
+{% if number==1 %}
+<div class="actions heading"><button id="live" data-revision="{{ totals.revision }}" class="secondary">Tạm dừng</button><span id="status" role="status">Tự cập nhật mỗi 2 giây</span></div>
+{% endif %}
+{{ stats([('Tổng yêu cầu',totals.requests),('Thành công',totals.successful),('Lớp đã đầy',totals.full_count),('Hủy đăng ký',totals.cancelled)]) }}
+{% endif %}
+<section class="card flush">
+{% if selected and request.args.tab!='events' %}
+{{ pager(number,has_more) }}
+{{ filters(true) }}<div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ và tên</th><th>Thời gian đăng ký</th><th>Biên nhận</th></tr></thead><tbody>{% for s in roster %}<tr data-row><td>{{ s.student_code }}</td><td>{{ s.full_name }}</td><td>{{ s.stamp }}</td><td>{{ s.receipt_id }}</td></tr>{% else %}<tr><td colspan="4">Lớp chưa có sinh viên.</td></tr>{% endfor %}</tbody></table></div>
+{% else %}
+{% if page=='logs' %}{{ filters(true,true,role='Tất cả vai trò',action='Tất cả hành động',result='Tất cả kết quả') }}
+{% else %}{{ filters(true,true,course='Tất cả học phần',result='Tất cả kết quả') }}{% endif %}
+{{ timeline(history,true,page=='logs',number,has_more,selected) }}{% endif %}</section>

@@ -1,0 +1,21 @@
+<h1>Đăng ký học phần</h1><p>Tìm kiếm và đăng ký các học phần trong học kỳ hiện tại.</p>
+<div class="summary card"><span>Học kỳ <b>HK1 · 2026–2027</b></span><span>Đã đăng ký <b>{{ mine|length }} học phần</b></span><span>Tổng tín chỉ <b>{{ credits }}</b></span>{{ badge('Đang mở đăng ký' if courses|selectattr('opened')|list else 'Tạm đóng') }}</div>
+<section class="card flush">
+{{ filters(state='Tất cả trạng thái',day='Tất cả các thứ') }}
+<div class="coursegrid titles"><span>Mã</span><span>Tên học phần</span><span>Tín chỉ</span><span>Lịch học</span><span>Sĩ số</span><span>Trạng thái</span><span>Thao tác</span></div>
+{% for c in courses %}
+<article class="coursegrid" data-row data-day="Thứ {{ c.day }}" data-state="{{ c.state }}">
+<b>{{ c.course_code }}</b><button class="plain name" data-open="detail{{ c.id }}">{{ c.title }}</button><span>{{ c.credits }} TC</span><span>{{ c.time_slot }}</span><div>{{ capacity(c) }}</div>
+<div>{{ badge(c.state) }}{% if c.eligible and c.available>1 %}<small>Còn {{ c.available }} chỗ</small>{% endif %}{% if c.state=='Trùng lịch' %}<small>Với {{ c.conflict }}</small>{% endif %}</div>
+<div>{% if c.receipt_id %}<a href="/receipts/{{ c.receipt_id }}">Biên nhận</a>
+{% if c.opened %}<button class="plain red" data-open="cancel{{ c.id }}">Hủy đăng ký</button>
+<dialog id="cancel{{ c.id }}"><form method="post" action="/cancel/{{ c.receipt_id }}">{{ csrf() }}<h2>Xác nhận hủy đăng ký</h2><p>{{ c.course_code }} · {{ c.title }}</p><p>Chỗ của bạn có thể được sinh viên khác đăng ký ngay sau khi hủy.</p><div class="actions"><button type="button" class="secondary" data-close>Giữ học phần</button><button class="danger">Xác nhận hủy</button></div></form></dialog>{% endif %}
+{% elif c.eligible %}
+<button data-open="enroll{{ c.id }}">Đăng ký</button>
+<dialog id="enroll{{ c.id }}"><form method="post" action="/enrollments">{{ csrf() }}<input type="hidden" name="section" value="{{ c.id }}">
+<h2>Xác nhận đăng ký học phần</h2><h3>{{ c.course_code }} · {{ c.title }}</h3><p>{{ c.time_slot }} · {{ c.credits }} tín chỉ</p>{{ badge('Còn '~c.available~' chỗ') }}
+<div class="actions"><button type="button" class="secondary" data-close>Quay lại</button><button>Xác nhận đăng ký</button></div></form></dialog>
+{% else %}—{% endif %}</div>
+<dialog id="detail{{ c.id }}"><h2>{{ c.course_code }} · {{ c.title }}</h2><p>{{ c.term }} · {{ c.credits }} tín chỉ</p><p>{{ c.time_slot }}</p>{{ capacity(c) }}<p>{{ c.state }}</p><button data-close>Đóng</button></dialog>
+</article>
+{% endfor %}</section>

@@ -1,4 +1,6 @@
 # Personal notes and local configuration
+*.local
+*.local.*
 *.local.md
 .env
 .env.*
@@ -6,37 +8,77 @@
 !.env.*.example
 compose.local.yaml
 compose.local.yml
+compose.override.yaml
+compose.override.yml
+docker-compose.override.yaml
+docker-compose.override.yml
 
-# Private keys and local secrets
+# Private keys, certificates, and local secrets
 *.key
 *.key.pem
 *-key.pem
+*.pem
+*.crt
+*.csr
+*.der
+*.p7b
 *.p12
 *.pfx
+*.jks
+*.keystore
 /implement/secrets/
+
+# Backups and database dumps
+*.dump
+*.bak
+*.backup
+*.sql.gz
+*.sqlite
+*.sqlite3
+/implement/backups/
+
+# Pentest evidence (contains scan output, never private keys)
+/implement/pentest/
+/implement/infra/pentest/.tmp/
 
 # Python and Flask
 .venv/
 venv/
 __pycache__/
 *.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
 /implement/instance/
 
-# Tests and coverage
+# Tests, coverage, and Playwright artifacts
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 .coverage
 .coverage.*
 htmlcov/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-mcp/
 
-# Local runtime data
+# Local runtime data and temporary files
 *.log
 *.sock
 *.pid
+*.tmp
 /implement/pgdata/
 
-# OS metadata
+# Editors and OS metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
 Desktop.ini

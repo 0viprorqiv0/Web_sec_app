@@ -1,0 +1,7 @@
+{% set c=courses|selectattr('course_code','equalto','IT303')|first %}
+<section class="card"><h2>{{ c.course_code }} · {{ c.title }}</h2><p>Còn {{ c.available }} chỗ</p>{{ capacity(c) }}{{ edit('course',c) }}
+<p>Hai tài khoản mẫu là SV001 và SV002. Lịch sử giao dịch được giữ lại.</p></section>
+<section class="card"><h2>Đặt lại dữ liệu thực hành</h2>
+{% for op,label,detail in [('reset','Đặt lại IT303','Hủy đăng ký IT303 của SV001 và SV002.'),('restore','Khôi phục mẫu','Đặt lại ba lớp IT101, IT205, IT303 của SV001 và SV002. Giữ IT101 cho SV001, IT205 cho SV002 và mở IT303 với một chỗ.')] %}
+<div class="subject"><p>{{ detail }}</p><button class="danger" data-open="{{ op }}">{{ label }}</button></div>
+<dialog id="{{ op }}"><form method="post" action="/admin/demo/{{ op }}">{{ csrf() }}<h2>{{ label }}</h2><p>{{ detail }}</p><label>Nhập IT303 để xác nhận<input name="confirm" required pattern="IT303"></label><div class="actions"><button type="button" class="secondary" data-close>Quay lại</button><button class="danger">Xác nhận</button></div></form></dialog>{% endfor %}</section>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if page=='login' %}
+<div class="splash">{{ brand() }}<div><h1>Cổng thông tin sinh viên</h1><p>Quản lý lịch học và đăng ký học phần trực tuyến.</p></div>
+<img src="/static/campus.jpg" alt="Khuôn viên trường đại học">
+<footer>HTTPS &nbsp; · &nbsp; Học kỳ 1 &nbsp; · &nbsp; Năm học 2026–2027</footer></div>
+<div class="entry"><form method="post"><h1>Đăng nhập</h1><p>Chào mừng bạn trở lại Web-Sec.</p>
+{% if failed %}<p role="alert">Mã sinh viên hoặc mật khẩu chưa đúng.</p>{% endif %}
+<label>Tên đăng nhập<input name="code" required placeholder="Nhập mã tài khoản" autocomplete="username"></label>
+<label>Mật khẩu<input name="password" type="password" required placeholder="Nhập mật khẩu" autocomplete="current-password"></label>
+<label class="check"><input type="checkbox" id="reveal">Hiện mật khẩu</label>
+<button>Đăng nhập</button><p class="note">Hệ thống tự động phân quyền theo tài khoản.</p></form></div>
+{% elif page=='demo' %}<section class="card center"><h1>Biểu mẫu đối chứng</h1><form method="post"><input name="sample" value="SV-DEMO" readonly><button>Gửi dữ liệu mẫu</button></form>{% if sent %}<p>Đã nhận SV-DEMO.</p>{% endif %}</section>
+{% else %}<section class="card center"><span class="seal warn">!</span><h1>{{ message or 'Chưa thể xác nhận kết quả' }}</h1>
+{% if message=='Lớp đã đầy' %}<p>Chỗ trống cuối cùng vừa được đăng ký. Vui lòng chọn học phần khác.</p>{% endif %}
+<div class="actions">{% if g.admin %}<a class="btn" href="/admin">Về tổng quan</a>{% elif g.student %}<a class="secondary btn" href="/timetable">Xem thời khóa biểu</a><a class="btn" href="/sections">Chọn lớp khác</a>{% else %}<a class="btn" href="/login">Đăng nhập</a>{% endif %}</div></section>{% endif %}
+{% endblock %}

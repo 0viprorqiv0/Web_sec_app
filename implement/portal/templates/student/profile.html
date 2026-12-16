@@ -1,0 +1,3 @@
+<h1>Hồ sơ cá nhân</h1><section class="card profilebox"><div class="actions">{{ avatar() }}<div><h2>{{ g.student.full_name }}</h2>{{ g.student.student_code }}</div>{{ badge('Đang hoạt động') }}</div>
+<dl>{% for k,v in [('Email',g.student.email),('Lớp',g.student.class_name),('Ngành học',g.student.major),('Học kỳ','HK1 · 2026–2027'),('Học phần đã đăng ký',mine|length),('Tổng tín chỉ',credits)] %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+<button data-open="password">Đổi mật khẩu</button></section>

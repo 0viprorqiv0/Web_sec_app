@@ -1,0 +1,71 @@
+name: campus
+x-portal: &portal
+  build: ../portal
+  networks: [data]
+  depends_on:
+    db: {condition: service_healthy}
+
+services:
+  db:
+    image: postgres:18
+    entrypoint: [sh, /config/start.sh]
+    environment:
+      POSTGRES_DB: campus
+      POSTGRES_HOST_AUTH_METHOD: reject
+      POSTGRES_PASSWORD_FILE: /run/postgres-password
+    networks: [data]
+    volumes:
+      - records:/var/lib/postgresql
+      - ../database:/config:ro
+      - ../database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ../secrets/db:/cert:ro
+      - ../secrets/postgres-password:/run/postgres-password:ro
+    healthcheck:
+      test: [CMD, gosu, postgres, pg_isready, -U, postgres, -d, campus]
+      interval: 2s
+      retries: 20
+  portal_a:
+    <<: *portal
+    environment: {BRANCH: portal_a, SOCKET_GROUP: "101", MODE: "${MODE:-portal}"}
+    volumes:
+      - socket_a:/socket
+      - ../secrets/portal_a:/cert:ro
+  portal_b:
+    <<: *portal
+    environment: {BRANCH: portal_b, SOCKET_GROUP: "1", MODE: "${MODE:-portal}"}
+    volumes:
+      - socket_b:/socket
+      - ../secrets/portal_b:/cert:ro
+  nginx:
+    image: nginx:1.30
+    networks: [web]
+    depends_on: [portal_a]
+    volumes:
+      - socket_a:/socket:ro
+      - ../web/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../secrets/web:/cert:ro
+  apache:
+    image: httpd:2.4
+    command: [httpd-foreground, -f, /config/apache.conf]
+    networks: [web]
+    depends_on: [portal_b]
+    volumes:
+      - socket_b:/socket:ro
+      - ../web:/config:ro
+      - ../secrets/web:/cert:ro
+  lb:
+    image: haproxy:3.4
+    depends_on: [nginx, apache]
+    networks: [web]
+    ports: ["127.0.0.1:80:80", "127.0.0.1:443:443"]
+    volumes:
+      - ./${MODE:-portal}.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ../secrets/web/cert.pem:/localhost.pem:ro
+
+networks:
+  web: {}
+  data: {internal: true}
+volumes:
+  records: {}
+  socket_a: {}
+  socket_b: {}

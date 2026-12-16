@@ -1,0 +1,74 @@
+<div class="bar heading">
+  <div>
+    <h1>Thời khóa biểu</h1>
+    <p>{{ mine|length }} buổi mỗi tuần · {{ credits }} tín chỉ · Học kỳ 1 năm 2026–2027</p>
+  </div>
+  {% if mine %}<div class="actions">
+    <button class="secondary" id="switch">Danh sách</button>
+    <button id="print">In thời khóa biểu</button>
+  </div>{% endif %}
+</div>
+{% if mine %}
+<section class="card calendar">
+  <div class="bar week-tools">
+    <h2 id="period" aria-live="polite">Lịch học hàng tuần</h2>
+    <div class="actions">
+      <button class="secondary" id="previous" aria-label="Tuần trước">‹</button>
+      <button class="secondary" id="current">Tuần này</button>
+      <button class="secondary" id="next" aria-label="Tuần sau">›</button>
+      <input type="date" id="pick" aria-label="Chọn ngày trong tuần">
+    </div>
+  </div>
+  <div class="week">
+    <div>Giờ</div>
+    {% for d in range(2,8) %}
+      <div class="weekday" data-column="{{ d }}">Thứ {{ d }}<time data-day="{{ d }}"></time></div>
+    {% endfor %}
+    <div class="hours">{% for h in range(7,18) %}<small>{{ '%02d'|format(h) }}:00</small>{% endfor %}</div>
+    {% for d in range(2,8) %}
+      <div class="day" data-column="{{ d }}">
+        {% for c in mine if c.day==d %}
+          <button class="block tone{{ d%3 }}" data-open="lesson-{{ c.id }}"
+                  data-start="{{ c.start }}" data-end="{{ c.end }}" aria-haspopup="dialog">
+            <b>{{ c.course_code }}</b><br>{{ c.title }}<br>{{ c.time_slot.split(' · ')[1] }}
+          </button>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <div class="agenda">
+    {% for c in mine %}
+    <article class="subject">
+      <div>
+        <small>{{ c.course_code }}</small>
+        <h3>{{ c.title }}</h3>
+        {{ c.time_slot }} · <time data-day="{{ c.day }}"></time>
+      </div>
+      <button class="secondary" data-open="lesson-{{ c.id }}" aria-haspopup="dialog">Chi tiết buổi học</button>
+      <a href="/receipts/{{ c.receipt_id }}">Biên nhận<code>{{ c.receipt_id }}</code></a>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="calendar-note">Lịch lặp theo tuần, chưa tính ngày nghỉ hoặc lịch học bù.</p>
+</section>
+{% for c in mine %}
+<dialog id="lesson-{{ c.id }}" class="lesson" aria-labelledby="lesson-title-{{ c.id }}">
+  <small>{{ c.course_code }} · {{ c.credits }} tín chỉ</small>
+  <h2 id="lesson-title-{{ c.id }}">{{ c.title }}</h2>
+  <dl>
+    <dt>Ngày học</dt><dd>Thứ {{ c.day }}, <time data-day="{{ c.day }}"></time></dd>
+    <dt>Giờ học</dt><dd>{{ c.time_slot.split(' · ')[1] }}</dd>
+    <dt>Thời lượng</dt><dd>{{ c.end - c.start }} phút</dd>
+    <dt>Học kỳ</dt><dd>{{ c.term }}</dd>
+    <dt>Sĩ số</dt><dd>{{ c.used }}/{{ c.capacity }}</dd>
+  </dl>
+  <div class="actions">
+    <button class="secondary" data-close>Đóng</button>
+    <a class="btn" href="/receipts/{{ c.receipt_id }}">Xem biên nhận</a>
+  </div>
+</dialog>
+{% endfor %}
+<script defer src="/static/calendar.js"></script>
+{% else %}
+<section class="card"><p>Bạn chưa đăng ký học phần nào.</p><a class="btn" href="/sections">Đăng ký ngay</a></section>
+{% endif %}

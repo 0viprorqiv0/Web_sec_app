@@ -1,0 +1,2 @@
+<h1>Lịch sử đăng ký</h1><p>Các lượt đăng ký và hủy học phần của {{ g.student.full_name }}.</p>
+<section class="card flush">{{ filters(true,true,result='Tất cả kết quả') }}{{ timeline(history,number=number,has_more=has_more) }}</section>

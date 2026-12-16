@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'shared.html' import stats,filters,badge,timeline,capacity %}
+{% set credits=mine|sum(attribute='credits') %}
+{% set available=courses|selectattr('eligible')|list %}
+{% macro list_view() %}
+{% for c in mine %}<article class="subject"><div><small>{{ c.course_code }}</small><h3>{{ c.title }}</h3>{{ c.time_slot }}</div><a href="/receipts/{{ c.receipt_id }}">Biên nhận{% if page=="timetable" %}<code>{{ c.receipt_id }}</code>{% endif %}</a></article>
+{% else %}<p>Bạn chưa đăng ký học phần nào. <a href="/sections">Đăng ký ngay</a></p>{% endfor %}
+{% endmacro %}
+{% block content %}
+{% if page=='dashboard' %}
+{% include 'student/dashboard.html' %}
+{% elif page=='timetable' %}
+{% include "calendar.html" %}
+{% elif page=='sections' %}
+{% include 'student/sections.html' %}
+{% elif page=='history' %}
+{% include 'student/history.html' %}
+{% else %}
+{% include 'student/profile.html' %}
+{% endif %}
+{% endblock %}
