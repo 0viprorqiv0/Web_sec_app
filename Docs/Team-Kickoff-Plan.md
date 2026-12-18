@@ -33,10 +33,10 @@ Chi tiết quy tắc nhánh, PR và cảnh báo kỹ thuật xem tại [CONTRIBU
 
 | Mốc | Công việc chính | Lệnh / Tài liệu tham chiếu | Tiêu chí hoàn thành (Gate) |
 |---|---|---|---|
-| **M1 — Setup Lab & Xác nhận cấu trúc `Docs/`** | Clone sang `ext4` WSL 2; sinh CA/cert; dựng 5 container; kiểm tra tài liệu chính ở `Docs/` và bản lưu trữ tại [Docs/research/](research/README.md) | `implement/README.md`, `implement/certs/gen-certs.sh` | `docker compose ps` đủ 5 service `Up`; truy cập được 4 cổng HTTPS |
-| **M2 — Quét Baseline & Manual PoCs** | Chạy `testssl.sh --full` trên `:8443` và `:8444`; chạy `verify-poc.sh` lấy bằng chứng thủ công | `implement/scripts/run-testssl.sh`, [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md) | Có đủ `.json/.html/.log` và PoC `openssl s_client -tls1` / weak cipher / missing HSTS |
-| **M3 — Quét Hardened & Đối chiếu** | Chạy `testssl.sh --full --add-ca` trên `:9443` và `:9444`; kiểm tra lại từng lỗ hổng để xác nhận `PASS` | `implement/nginx/hardened.conf`, `implement/apache/hardened.conf` | TLS 1.0/1.1 bị từ chối, chỉ còn TLS 1.2 (AEAD+ECDHE) & TLS 1.3, có HSTS, tắt `0-RTT` |
-| **M4 — Báo cáo, Slide & Diễn tập** | Điền số liệu thật vào `Pentest-Report.md`; thực hiện triage false positives (`BREACH`, `BEAST`, `SWEET32`); diễn tập demo 5 phút | [Pentest-Report.md](Pentest-Report.md), [Pentest-Rules-of-Engagement.md](Pentest-Rules-of-Engagement.md) | 0 chỗ `[Chờ đo thực tế]` / `[Chờ đo]` / `[Chờ re-test]`, mọi link hợp lệ, chạy thử demo dưới 5 phút |
+| **M1 — Setup Lab & Xác nhận cấu trúc `Docs/`** | **[Đã hoàn tất]** Clone/chạy Docker trên cả hai mô hình; sinh CA/cert; xác nhận cấu trúc `Docs/` và [Docs/research/](research/README.md) | `implement/README.md`, `implement/certs/gen-certs.sh` | `5/5` service lab + cụm `campus` chạy thực tế thành công |
+| **M2 — Quét Baseline & Manual PoCs** | **[Đã hoàn tất]** Chạy `testssl.sh --full` trên `:8443` và `:8444` (`implement/pentest-results/raw/`); chạy `verify-poc.sh` | `implement/scripts/run-testssl.sh`, [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md) | Có đủ `.json/.html/.log` cho `nginx-baseline` & `apache-baseline` |
+| **M3 — Quét Hardened & Đối chiếu Portal** | **[Đã hoàn tất]** Quét `:9443` & `:9444` và chạy `run.py --phase all --mtls --strict` (`20261218T181145Z`) | `implement/nginx/hardened.conf`, `implement/apache/hardened.conf`, `implement/infra/pentest/run.py` | `0` lỗi Critical/Medium/Low trên Hardened; `8/8 AC-01..AC-08` đạt |
+| **M4 — Báo cáo, Slide & Diễn tập** | Đã điền đủ số liệu thật vào `Pentest-Report.md` & `Pentest-Testssl.md`; hoàn thiện điền tên thành viên, làm slide 10–12 trang & diễn tập demo 5 phút | [Pentest-Report.md](Pentest-Report.md), [Pentest-Rules-of-Engagement.md](Pentest-Rules-of-Engagement.md) | 0 chỗ `[Chờ đo thực tế]`, đủ tên/MSSV nhóm, mọi link hợp lệ, chạy thử demo dưới 5 phút |
 
 ### Pre-flight & Troubleshooting Gate (Bắt buộc kiểm tra trước M2 / M3)
 
@@ -88,8 +88,8 @@ Các bản nháp lý thuyết và hướng dẫn biên tập Giai đoạn 1–2 
 
 ## 6. Definition of Done (DoD) trước khi nộp bài
 
-- [ ] **Lab sạch & tái lập được:** Copy sang thư mục mới trên WSL 2 `ext4`, chạy `gen-certs.sh` + `docker compose up -d --build` + `run-testssl.sh --fast` + `verify-poc.sh` không lỗi.
-- [ ] **Dữ liệu thật 100%:** Toàn bộ bảng trong [Pentest-Report.md](Pentest-Report.md) phản ánh đúng output từ `implement/pentest-results/raw/` và `verify-poc.sh`; không còn dòng `[Chờ đo thực tế]`, `[Chờ đo]` hay `[Chờ re-test]`.
-- [ ] **Bảo mật Git:** `git status` không chứa `*.key`, `*.pem`, `*.crt`, `.env`, `implement/certs/out/` hay `implement/pentest-results/raw/`.
+- [x] **Lab sạch & tái lập được:** Đã dựng và quét live thành công trên cả lab đối chiếu `implement/compose.yaml` lẫn cụm `campus` (`implement/infra/compose.yaml`); khi chuyển sang máy trình chiếu WSL 2 `ext4` vẫn chạy lại được bằng `gen-certs.sh` + `docker compose up -d --build`.
+- [x] **Dữ liệu thật 100%:** Toàn bộ bảng kỹ thuật trong [Pentest-Report.md](Pentest-Report.md) và [Pentest-Testssl.md](../implement/Pentest-Testssl.md) đã cập nhật từ output thực tế tại `implement/pentest-results/raw/` và `implement/pentest/evidence/20261218T181145Z/`; chỉ còn điền `[Điền họ tên và MSSV các thành viên]`.
+- [x] **Bảo mật Git:** `git status` không chứa `*.key`, `*.pem`, `*.crt`, `.env`, `implement/certs/out/`, `implement/secrets/`, `implement/pentest/evidence/` hay `implement/pentest-results/raw/`.
 - [x] **Sắp xếp tài liệu nghiên cứu:** Các bản nháp lý thuyết, `layout.md`, `notes.md` và SVG rời đã được lưu trữ gọn vào [Docs/research/](research/README.md).
-- [ ] **Tài liệu nhất quán:** Tất cả link nội bộ hoạt động và slide bảo vệ bám đúng bộ Q&A trong [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md).
+- [ ] **Hoàn thiện cuối trước buổi chấm:** Điền tên/MSSV vào [Pentest-Report.md](Pentest-Report.md), dựng slide thuyết trình và diễn tập 5 phút demo theo bộ Q&A trong [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md).

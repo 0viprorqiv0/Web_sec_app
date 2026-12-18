@@ -1,8 +1,12 @@
 """Minimal Flask target application for the TLS/SSL Pentest starter lab."""
 
+import logging
 import os
 import secrets
+import sys
+import tempfile
 from functools import wraps
+from pathlib import Path
 
 from flask import (
     Flask,
@@ -62,8 +66,48 @@ class ProfileAwareSessionInterface(SecureCookieSessionInterface):
         return "Lax" if _is_hardened() else None
 
 
+_PLACEHOLDER_SECRET_KEYS = {
+    "",
+    "change-me-local-dev-only",
+    "dev-insecure-fallback-change-me",
+}
+_logger = logging.getLogger(__name__)
+
+
+def _resolve_secret_key() -> str:
+    """Load APP_SECRET_KEY from env or generate a random runtime key."""
+    configured = os.environ.get("APP_SECRET_KEY", "").strip()
+    if configured not in _PLACEHOLDER_SECRET_KEYS:
+        return configured
+
+    _logger.warning(
+        "APP_SECRET_KEY is unset or uses a placeholder value; generating a random runtime SECRET_KEY."
+    )
+    key = secrets.token_hex(32)
+    # Share a single ephemeral runtime key across Gunicorn workers in the same container.
+    if os.name == "posix" and "gunicorn" in Path(sys.argv[0]).name:
+        key_path = Path(tempfile.gettempdir()) / f".portal-secret-{os.getppid()}"
+        tmp_path = Path(tempfile.gettempdir()) / f".portal-secret-{os.getppid()}.{os.getpid()}"
+        try:
+            fd = os.open(tmp_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            with os.fdopen(fd, "w", encoding="ascii") as handle:
+                handle.write(key)
+            try:
+                os.link(tmp_path, key_path)
+            except FileExistsError:
+                return key_path.read_text(encoding="ascii").strip()
+        except OSError:
+            pass
+        finally:
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+    return key
+
+
 app = Flask(__name__)
-app.config["SECRET_KEY"] = os.environ.get("APP_SECRET_KEY", "change-me-local-dev-only")
+app.config["SECRET_KEY"] = _resolve_secret_key()
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 app.session_interface = ProfileAwareSessionInterface()
 
@@ -97,7 +141,7 @@ TIMETABLE_TEMPLATE = """<!doctype html>
 <body>
   <h1>Timetable for {{ student_name }} ({{ student_id }})</h1>
   <p>Profile: <strong>{{ profile }}</strong> | Scheme: <strong>{{ scheme }}</strong></p>
-  <p>Session Token (demo secret): <code>{{ session_token }}</code></p>
+  <p>Session ID Preview: <code>{{ session_id_preview }}</code></p>
   <form method="get" action="{{ url_for('timetable') }}">
     <label>Filter course: <input type="text" name="q" value="{{ query }}"></label>
     <button type="submit">Filter</button>
@@ -114,6 +158,7 @@ TIMETABLE_TEMPLATE = """<!doctype html>
     {% endfor %}
   </table>
   <form method="post" action="{{ url_for('logout') }}" style="margin-top: 12px;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <button type="submit">Sign Out</button>
   </form>
 </body>
@@ -133,6 +178,27 @@ def login_required(view):
     return wrapped
 
 
+def _get_csrf_token() -> str:
+    """Return the per-session CSRF token, initializing one if absent."""
+    token = session.get("csrf_token")
+    if not isinstance(token, str) or not token:
+        token = secrets.token_hex(16)
+        session["csrf_token"] = token
+    return token
+
+
+def _validate_csrf() -> bool:
+    """Verify submitted form CSRF token against the session CSRF token."""
+    expected = session.get("csrf_token")
+    submitted = request.form.get("csrf_token", "")
+    return (
+        isinstance(expected, str)
+        and bool(expected)
+        and isinstance(submitted, str)
+        and secrets.compare_digest(expected, submitted)
+    )
+
+
 def _set_profile_cookie(response) -> None:
     """Emit a demonstration cookie showing Secure/HttpOnly differences across profiles."""
     hardened = _is_hardened()
@@ -150,7 +216,7 @@ def _set_profile_cookie(response) -> None:
 def index():
     if "student_id" in session:
         return redirect(url_for("timetable"))
-    token = secrets.token_hex(16)
+    token = _get_csrf_token()
     prefill = request.args.get("course", "")[:32]
     resp = make_response(
         render_template_string(
@@ -169,18 +235,26 @@ def index():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     error = None
+    status_code = 200
     if request.method == "POST":
-        student_id = request.form.get("student_id", "").strip()
-        password = request.form.get("password", "")
-        user = DEMO_USERS.get(student_id)
-        if user and check_password_hash(user["password_hash"], password):
-            session["student_id"] = student_id
-            session["student_name"] = user["name"]
-            session["session_token"] = secrets.token_hex(16)
-            return redirect(url_for("timetable"))
-        error = "Invalid demo credentials."
+        if not _validate_csrf():
+            error = "Invalid or missing CSRF token."
+            status_code = 403
+        else:
+            student_id = request.form.get("student_id", "").strip()
+            password = request.form.get("password", "")
+            user = DEMO_USERS.get(student_id)
+            if user and check_password_hash(user["password_hash"], password):
+                session.clear()
+                session["student_id"] = student_id
+                session["student_name"] = user["name"]
+                session["session_id_preview"] = f"sess-{secrets.token_hex(3)}***"
+                session["csrf_token"] = secrets.token_hex(16)
+                return redirect(url_for("timetable"))
+            error = "Invalid demo credentials."
+            status_code = 401
 
-    token = secrets.token_hex(16)
+    token = _get_csrf_token()
     prefill = request.args.get("course", "")[:32]
     resp = make_response(
         render_template_string(
@@ -191,7 +265,7 @@ def login():
             csrf_token=token,
             prefill=prefill,
         ),
-        401 if error else 200,
+        status_code,
     )
     _set_profile_cookie(resp)
     return resp
@@ -211,12 +285,13 @@ def timetable():
     else:
         rows = TIMETABLE_DATA
 
+    preview = session.get("session_id_preview", "")
     payload = {
         "student_id": session["student_id"],
         "profile": _lab_profile(),
         "scheme": request.scheme,
         "query": query,
-        "session_token": session.get("session_token", ""),
+        "session_id_preview": preview,
         "rows": rows,
     }
     if request.args.get("format") == "json" or (
@@ -230,7 +305,8 @@ def timetable():
         student_name=session["student_name"],
         profile=_lab_profile(),
         scheme=request.scheme,
-        session_token=session.get("session_token", ""),
+        session_id_preview=preview,
+        csrf_token=_get_csrf_token(),
         query=query,
         rows=rows,
     )
@@ -238,6 +314,8 @@ def timetable():
 
 @app.route("/logout", methods=["POST"])
 def logout():
+    if not _validate_csrf():
+        return make_response("Forbidden: invalid or missing CSRF token.", 403)
     session.clear()
     return redirect(url_for("login"))
 

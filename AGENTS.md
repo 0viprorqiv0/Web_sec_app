@@ -35,7 +35,7 @@ This repository supports two closely related university course deliverables arou
 - Use **ONLY valid `testssl.sh` flags**:
   - Target SNI + explicit IP decoupling: `testssl.sh --ip=127.0.0.1 https://localhost:8443`
   - Local lab CA verification: `--add-ca path/to/ca.crt`
-  - Assessment flags: `-p` (protocols), `-s` (cipher categories), `-S` (server defaults), `-P` (server preference), `-E` / `-e` (ciphers per proto / all ciphers), `-f` (PFS), `-U` (vulnerabilities), `-h` (HTTP security headers), `-oA <prefix>` (output all formats: JSON/HTML/CSV/log)
+  - Assessment flags: `-p` (protocols), `-s` (cipher categories), `-S` (server defaults), `-P` (server preference), `-E` / `-e` (ciphers per proto / all ciphers), `-f` (PFS), `-U` (vulnerabilities), `-h` / `-H` (HTTP security headers), `--assume-http` (force HTTP checks in `testssl.sh` 3.2+), `-oA <prefix>` (output all formats: JSON/HTML/CSV/log)
 - **NEVER use `--sni` or `--servername` with `testssl.sh`:**
   Neither flag exists in `testssl.sh` (`-servername` belongs to `openssl s_client`). Use `--ip=<ip> https://<hostname>:<port>` instead.
 - **OpenSSL 3.x baseline rule:**
@@ -44,7 +44,7 @@ This repository supports two closely related university course deliverables arou
 ### 4. Evidence Integrity & Authorized Scope
 
 - **Never fabricate Phase 3 data or test outputs.**
-  Do not invent `testssl.sh` logs, cipher lists, OpenSSL outputs, timestamps, latency metrics, or CVSS calculations before executing the actual lab. Keep unverified fields explicitly marked as pending (`[PENDING]` / `Chưa đo`).
+  Do not invent `testssl.sh` logs, cipher lists, OpenSSL outputs, timestamps, latency metrics, or CVSS calculations before executing the actual lab. Keep unverified fields explicitly marked as pending (`[Chờ đo thực tế]` / `Chưa đo`), and update them strictly from captured raw `-oA` outputs.
 - **Authorized targets only:**
   Only scan local lab endpoints (`localhost` / `127.0.0.1` / local Docker lab containers defined in `Docs/Pentest-Rules-of-Engagement.md`). Never run `testssl.sh` against external university portals, third-party domains, or production servers without explicit written authorization.
 - **Never commit secrets or raw generated artifacts:**
@@ -265,28 +265,7 @@ Distinguish authentication failures, authorization failures, validation failures
 
 Request approval before major dependency upgrades or infrastructure changes.
 
-### 14. Security Analytics Application Rules
-
-For security monitoring, event correlation, and log analysis components:
-
-- Treat collected logs and event payloads as untrusted data.
-- Preserve original evidence and provenance.
-- Separate raw events from normalized events.
-- Use explicit and versioned normalization schemas.
-- Preserve source identifiers and timestamps.
-- Distinguish missing, invalid, and unknown values.
-- Make event processing deterministic where practical.
-- Keep detection rules separate from application infrastructure.
-- Document similarity metrics and their assumptions.
-- Validate graph nodes and relationships.
-- Prevent unauthorized access to security telemetry.
-- Bound ingestion, parsing, storage, and query resources.
-- Never silently discard malformed events.
-- Use synthetic or sanitized data in tests.
-
-Do not fabricate detection results, confidence scores, or security findings.
-
-### 15. QA-01: Testing and Verification
+### 14. QA-01: Testing and Verification
 
 Add or update tests for changed behavior.
 
@@ -318,7 +297,7 @@ Report unavailable tools and failed checks.
 
 Never weaken tests or security controls to obtain passing results.
 
-### 16. DEV-01: Development Workflow
+### 15. DEV-01: Development Workflow
 
 For every non-trivial task:
 
@@ -346,7 +325,7 @@ Review correctness, security, maintainability, and unintended side effects.
 
 Summarize changes, verification results, limitations, and remaining risks.
 
-### 17. Prohibited Actions
+### 16. Prohibited Actions
 
 Never:
 
@@ -362,7 +341,7 @@ Never:
 - Deploy to production without approval.
 - Rewrite the entire application without explicit authorization.
 
-### 18. Code Review Rules
+### 17. Code Review Rules
 
 Flag changes that introduce:
 
@@ -390,7 +369,7 @@ For each finding, provide:
 
 Distinguish confirmed findings from suspected issues.
 
-### 19. Definition of Done
+### 18. Definition of Done
 
 A task is complete only when:
 
@@ -403,7 +382,7 @@ A task is complete only when:
 - Documentation reflects behavioral changes.
 - Remaining risks and limitations are disclosed.
 
-### 20. Final Response Format
+### 19. Final Response Format
 
 Report results using:
 

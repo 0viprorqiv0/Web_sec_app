@@ -59,10 +59,11 @@ Trên Ubuntu/Debian hiện đại (OpenSSL 3.x), mức bảo mật mặc định
 | `--add-ca <file>` | — | Nạp Root CA nội bộ (`../implement/certs/out/ca.crt`) để đánh giá chính xác chuỗi tin cậy và SAN |
 | `--ip=<ip>` | — | Kết nối tới IP chỉ định nhưng giữ nguyên hostname trong URI cho SNI và kiểm tra SAN |
 | `-oA <basename>` | `--outFile` | Xuất đồng thời 4 định dạng bằng chứng: `.log`, `.csv`, `.html` và **pretty JSON** (`.json`); nếu muốn flat JSON array dùng `-oa` (`--outfile`) hoặc `-oj` (`--jsonfile`) |
+| `--assume-http` | — | Ép `testssl.sh` 3.2+ chạy kiểm tra HTTP headers ngay cả khi banner/service chưa tự nhận diện |
 
 ### 2.2. Kịch bản lệnh quét toàn diện (Lập báo cáo)
 
-Khuyến nghị chạy thông qua script chuẩn hóa `../implement/scripts/run-testssl.sh --full` (tự động xuất hậu tố `-{fast|full}`, ví dụ `nginx-baseline-full.{json,html,csv,log}`) hoặc chạy tay từng mục tiêu vào `../implement/pentest-results/raw/` như dưới đây (xuất `<target>.{json,html,csv,log}`):
+Khuyến nghị chạy thông qua script chuẩn hóa `../implement/scripts/run-testssl.sh --full` (tự động dùng `testssl.sh` trên máy hoặc fallback sang container `drwetter/testssl.sh:3.2`, xuất hậu tố `-{fast|full}`, ví dụ `nginx-baseline-full.{json,html,csv,log}`) hoặc chạy tay từng mục tiêu vào `../implement/pentest-results/raw/` như dưới đây (xuất `<target>.{json,html,csv,log}`):
 
 ```bash
 mkdir -p ../implement/pentest-results/raw

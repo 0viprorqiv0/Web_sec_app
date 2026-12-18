@@ -21,4 +21,4 @@ Cập nhật ngày 16/12/2026. Các mục dưới đây được để dành cho
 ## Để sau
 
 - [ ] **Grafana** — Chưa triển khai. Xác định nhu cầu theo dõi đăng ký và chỉ số cần hiển thị trước khi tích hợp.
-- [ ] **Pentest** — Bộ hiện có được giữ nguyên. Phạm vi cập nhật sẽ được chốt riêng.
+- [x] **Pentest** — Đã cập nhật bộ tự động hóa `infra/pentest/run.py --strict` (57/57 unit tests đạt), thu thập bằng chứng live (`pentest/evidence/20261218T181145Z/` và `pentest-results/raw/`), và hoàn thiện số liệu thực tế trong `Docs/Pentest-Report.md` cùng mục 6.5 của `Pentest-Testssl.md`.
