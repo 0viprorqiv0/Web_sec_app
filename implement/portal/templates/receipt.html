@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="card center">
+<span class="seal">{{ '✓' if event.current_receipt else '–' }}</span>
+<h1>{{ 'Đăng ký thành công' if event.current_receipt else 'Biên nhận trước đây' }}</h1>
+<p>{{ 'Học phần đã được thêm vào thời khóa biểu của bạn.' if event.current_receipt else 'Đăng ký này không còn hiệu lực.' }}</p>
+<dl>{% for k,v in [('Học phần',event.target ~ ' · ' ~ event.detail.title),('Sinh viên',g.student.student_code ~ ' · ' ~ g.student.full_name),('Số tín chỉ',event.detail.credits),('Lịch học',event.detail.time_slot),('Học kỳ',event.detail.term),('Xác nhận',event.stamp)] %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+<div class="left">Mã biên nhận</div><div class="actions"><code>{{ event.receipt }}</code><button class="secondary" id="copy">Sao chép</button></div>
+<div class="actions"><a class="btn secondary" href="/sections">Tiếp tục đăng ký</a><a class="btn" href="/timetable">Xem thời khóa biểu</a></div></section>
+{% endblock %}

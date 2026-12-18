@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Cổng sinh viên{% endblock %} · Web-Sec</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+</head>
+<body class="{{ page }}">
+{% macro brand() %}
+<a class="brand" href="{{ '/admin' if g.admin else '/' }}"><svg width="34" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 3L5 8.5V17.5C5 25.5 10.5 31.8 18 34C25.5 31.8 31 25.5 31 17.5V8.5L18 3Z" fill="currentColor"/><path d="M13 18.5L16.5 22L23.5 14.5" stroke="#36cead" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Web-Sec{% if g.admin %}<em>Admin</em>{% endif %}</a>
+{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ g.csrf }}">{% endmacro %}
+{% macro avatar() %}
+{% if g.admin or g.student.student_code=='SV001' %}<img class="avatar" alt="" src="/static/{{ 'admin' if g.admin else 'student' }}.jpg">{% else %}<span class="avatar">{{ g.student.full_name[:1] }}</span>{% endif %}
+{% endmacro %}
+{% if g.student %}
+{% set links=[('/admin','Tổng quan'),('/admin/students','Sinh viên'),('/admin/courses','Học phần'),('/admin/registrations','Đăng ký'),('/admin/logs','Nhật ký')] if g.admin else [('/dashboard','Tổng quan'),('/timetable','Thời khóa biểu'),('/sections','Đăng ký học phần'),('/history','Lịch sử đăng ký')] %}
+<header><div class="wrap bar">
+<button class="plain mobile" id="toggle" aria-expanded="false" aria-label="Mở menu">☰</button>{{ brand() }}
+<nav>{% for url,label in links %}<a href="{{ url }}" {% if request.path==url or (page=='course' and url.endswith('courses')) or (page=='receipt' and url=='/sections') %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<span class="term">HK1 · 2026–2027</span>
+{% if not g.admin %}<details class="bell"><summary aria-label="Thông báo học vụ"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg></summary>
+<div class="pop"><strong>Thông báo học vụ</strong><a href="/sections">Xem sĩ số và lớp đang mở</a><a href="/history">Kiểm tra kết quả đăng ký</a></div></details>{% endif %}
+<details class="account"><summary>{{ avatar() }}<span>{{ g.student.full_name }}<small>{{ g.student.student_code }}</small></span>⌄</summary>
+<div class="pop"><a href="{{ '/admin/demo' if g.admin else '/profile' }}">{{ 'Quản lý dữ liệu demo' if g.admin else 'Hồ sơ cá nhân' }}</a>
+<button data-open="password">Đổi mật khẩu</button><form method="post" action="/logout">{{ csrf() }}<button>Đăng xuất</button></form></div></details>
+</div></header>
+<dialog id="password"><form method="post" action="/password">{{ csrf() }}<h2>Đổi mật khẩu</h2>
+<label>Mật khẩu hiện tại<input type="password" name="current" required autocomplete="current-password"></label>
+<label>Mật khẩu mới<input type="password" name="password" minlength="8" required autocomplete="new-password"></label>
+<label>Nhập lại mật khẩu<input type="password" name="confirm" required autocomplete="new-password"></label>
+<div class="actions"><button type="button" class="secondary" data-close>Quay lại</button><button>Lưu mật khẩu</button></div></form></dialog>
+{% endif %}
+<main class="wrap">
+{% if request.args.get('saved') %}<p class="notice" role="status">Đã lưu thay đổi.</p>{% elif request.args.get('cancelled') %}<p class="notice" role="status">Đã hủy đăng ký học phần.</p>{% endif %}
+{% block content %}{% endblock %}
+</main></body></html>

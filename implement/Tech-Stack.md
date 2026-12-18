@@ -9,9 +9,9 @@
 | Giao diện | HTML, CSS, JavaScript, Jinja |
 | Backend | Python 3.14, Flask 3.1, Gunicorn |
 | Cơ sở dữ liệu | PostgreSQL 18 |
-| Truy cập dữ liệu và quản lý lược đồ | SQLAlchemy 2.0, Psycopg 3, Alembic |
+| Truy cập dữ liệu và quản lý lược đồ | SQLAlchemy 2.0, Psycopg 3, psql với `database/upgrade.sql` |
 | Chứng chỉ và giao thức | OpenSSL 3.5, HTTPS, TLS 1.2, TLS 1.3, mTLS |
-| Kiểm thử ứng dụng | pytest, Flask test client |
+| Kiểm thử ứng dụng | pytest, Flask test client, Playwright, Docker Compose riêng |
 | Đánh giá cấu hình TLS/SSL | testssl.sh |
 | Xác minh PoC và xử lý kết quả | curl, jq |
 | Phân tích lưu lượng mạng | Wireshark / tshark |

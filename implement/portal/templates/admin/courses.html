@@ -1,0 +1,5 @@
+<section class="card flush">{{ filters(true,status='Tất cả trạng thái') }}
+<div class="scroll"><table><thead><tr><th>Mã</th><th>Tên học phần</th><th>Tín chỉ</th><th>Lịch học</th><th>Sĩ số</th><th>Chỗ trống</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+{% for c in courses %}{% set state='Sắp đầy' if c.opened and c.available and (c.available==1 or c.used>=c.capacity*0.9) else c.state %}
+<tr data-row data-status="{{ state }}"><td>{{ c.course_code }}</td><td><a href="/admin/course/{{ c.id }}">{{ c.title }}</a></td><td>{{ c.credits }}</td><td>{{ c.time_slot }}</td><td>{{ capacity(c) }}</td><td>{{ c.available }}</td><td>{{ badge(state) }}</td><td>{{ edit('course',c) }}</td></tr>
+{% endfor %}</tbody></table></div></section>

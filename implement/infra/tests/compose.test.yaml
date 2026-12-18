@@ -1,0 +1,11 @@
+services:
+  lb:
+    ports: !override
+      - "127.0.0.1:18080:80"
+      - "127.0.0.1:18443:443"
+  portal_a:
+    environment:
+      PORTAL_ORIGIN: https://localhost:18443
+  portal_b:
+    environment:
+      PORTAL_ORIGIN: https://localhost:18443

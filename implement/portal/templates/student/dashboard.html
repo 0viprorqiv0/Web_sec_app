@@ -1,0 +1,10 @@
+<section class="hero card"><div><small>HỌC KỲ 1 &nbsp; · &nbsp; NĂM HỌC 2026–2027</small>
+<h1>Chào mừng trở lại, {{ g.student.full_name.split()[-2:]|join(' ') }}!</h1><p>Theo dõi thời khóa biểu và đăng ký các học phần trong học kỳ này.</p>
+<div class="actions"><a href="/sections" class="btn">Đăng ký học phần</a><a class="btn secondary" href="/timetable">Xem thời khóa biểu</a></div></div>
+<img alt="" src="/static/welcome.jpg"></section>
+{{ stats([('Học phần đã đăng ký',mine|length),('Tổng tín chỉ',credits),('Buổi học trong tuần',mine|length),('Lớp có thể đăng ký',available|length)]) }}
+<div class="columns"><section class="card"><div class="bar"><h2>Lịch học trong tuần</h2><a href="/timetable">Xem đầy đủ →</a></div>{{ list_view() }}</section>
+<section class="card"><h2>Thông báo học vụ</h2><p>Bạn đã đăng ký {{ credits }} tín chỉ trong học kỳ này.</p>
+{% for c in available if c.available==1 %}<a href="/sections">{{ c.course_code }} còn 1 chỗ trống</a><p>{{ c.title }} · {{ c.time_slot }}</p>{% endfor %}
+<a href="/history">Xem lịch sử đăng ký →</a></section></div>
+

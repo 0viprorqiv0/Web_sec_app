@@ -1,0 +1,8 @@
+<section class="card flush">{{ pager(number,has_more) }}
+{{ filters(true,status='Tất cả trạng thái',group='Tất cả các lớp') }}
+<div class="scroll"><table><thead><tr><th>Mã SV</th><th>Họ và tên</th><th>Email</th><th>Lớp</th><th>Học phần</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>
+{% for s in people %}{% set state='Đang hoạt động' if s.active else 'Tạm khóa' %}
+<tr data-row data-status="{{ state }}" data-group="{{ s.class_name }}"><td>{{ s.student_code }}</td>
+<td><button class="plain" data-open="info{{ s.id }}">{{ s.full_name }}</button>
+<dialog id="info{{ s.id }}"><h2>{{ s.full_name }}</h2><p>{{ s.student_code }} · {{ s.major }} · {{ s.class_name }}</p><h3>Thời khóa biểu</h3><p>{{ s.schedule or 'Chưa đăng ký' }}</p><a href="/admin/registrations?q={{ s.student_code }}">Lịch sử đăng ký</a> <button data-close>Đóng</button></dialog></td>
+<td>{{ s.email }}</td><td>{{ s.class_name }}</td><td>{{ s.total }}</td><td>{{ badge(state) }}</td><td>{{ edit('student',s) }}</td></tr>{% endfor %}</tbody></table></div></section>
