@@ -10,7 +10,7 @@ This repository supports two closely related university course deliverables arou
 
 - **Web Security deliverable** (`Docs/Report.md`, `Docs/research/layout.md`, `implement/System-Design.md`, `implement/infra/compose.yaml`, `implement/portal/`, `implement/web/`, `implement/database/`):
   Focuses on TLS architecture, cryptography, X.509 trust/SAN validation, and the Student Portal HTTPS architecture (HAProxy TCP passthrough, Nginx + Apache, Flask, PostgreSQL mTLS).
-- **Pentest deliverable** (`Docs/Pentest-Report.md`, `Docs/Pentest-Rules-of-Engagement.md`, `Docs/TestSSL-Runbook-and-Defense-QA.md`, `implement/Pentest-Testssl.md`, `implement/compose.yaml`, `implement/infra/pentest/`):
+- **Pentest deliverable** (`Docs/Pentest-Report.md`, `Docs/Pentest-Rules-of-Engagement.md`, `implement/Pentest-Testssl.md`, `implement/compose.yaml`, `implement/infra/pentest/`):
   Focuses on **"TLS/SSL Configuration Assessment of Web Servers with testssl.sh"** across two complementary lab topologies:
   1. **Isolated Baseline vs. Hardened Lab (`implement/compose.yaml`)**:
      Evaluates intentionally misconfigured **baseline** vs. **hardened** profiles on Nginx and Apache using independent target ports:

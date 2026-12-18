@@ -86,7 +86,6 @@ Nếu WSL 2 gặp hiện tượng `localhost` ưu tiên IPv6 `::1` không khớp
 
 - [Phạm vi và Quy tắc kiểm thử (RoE)](../Docs/Pentest-Rules-of-Engagement.md)
 - [Báo cáo Pentest TLS/SSL](../Docs/Pentest-Report.md)
-- [Runbook `testssl.sh` và Hỏi đáp bảo vệ](../Docs/TestSSL-Runbook-and-Defense-QA.md)
 - [Kiến trúc hệ thống mở rộng (Web Security)](System-Design.md)
 - [Hướng dẫn dựng cổng sinh viên HTTPS (implement/infra/compose.yaml)](infra/README.md)
 - [Hướng dẫn tự động hóa Pentest trên cổng sinh viên (implement/infra/pentest/README.md)](infra/pentest/README.md)

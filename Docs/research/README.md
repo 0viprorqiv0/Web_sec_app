@@ -7,8 +7,6 @@ Thư mục này lưu trữ các tài liệu nghiên cứu nền tảng, bản nh
 - **Môn Pentest (*TLS/SSL Configuration Assessment of Web Servers with testssl.sh*):**
   - [Báo cáo Pentest](../Pentest-Report.md)
   - [Phạm vi & Quy tắc kiểm thử (RoE)](../Pentest-Rules-of-Engagement.md)
-  - [Cẩm nang `testssl.sh` & Hỏi đáp Bảo vệ](../TestSSL-Runbook-and-Defense-QA.md)
-  - [Kế hoạch Khởi động Giai đoạn 3](../Team-Kickoff-Plan.md)
 - **Môn Web Security:**
   - [Báo cáo Web Security (Ch. 1–5)](../Report.md)
 

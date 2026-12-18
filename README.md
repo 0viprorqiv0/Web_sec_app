@@ -22,17 +22,12 @@ Repository phục vụ song song hai đầu mục đồ án:
 |---|---|
 | [Pentest Report](Docs/Pentest-Report.md) | Báo cáo chính môn Pentest (Scope, `testssl.sh` matrix, Findings, Remediation) |
 | [Rules of Engagement](Docs/Pentest-Rules-of-Engagement.md) | Phạm vi mục tiêu hợp lệ, chuẩn đánh giá (OWASP WSTG, RFC 9325), quy tắc chấm điểm |
-| [testssl.sh Runbook & Q&A](Docs/TestSSL-Runbook-and-Defense-QA.md) | Hướng dẫn WSL 2 + OpenSSL 3.x, câu lệnh quét, triage false positive, PoC & hỏi đáp bảo vệ |
-| [Team Kickoff Plan](Docs/Team-Kickoff-Plan.md) | Kế hoạch triển khai Giai đoạn 3, phân công 4 thành viên, DoD và kịch bản demo bảo vệ |
 | [Isolated Lab Guide](implement/README.md) | Hướng dẫn chạy lab đối chiếu Baseline vs. Hardened (`implement/compose.yaml`), tạo CA và chạy `testssl.sh` |
 | [Portal Infra Guide](implement/infra/README.md) | Hướng dẫn dựng cổng sinh viên HTTPS (`implement/infra/compose.yaml`) và kiểm tra hệ thống |
 | [Portal Pentest Automation](implement/infra/pentest/README.md) | Hướng dẫn chạy `implement/infra/pentest/run.py` và phân tích bằng chứng (`analyze.py`) |
-| [Contributing Guide](CONTRIBUTING.md) | Quy trình nhánh/PR, ranh giới sở hữu 4 người, cảnh báo WSL 2 và checklist kiểm tra |
 | [Repository & Agent Rules](AGENTS.md) | Quy tắc kỹ thuật, chuẩn Secure Engineering và quy tắc kiểm thử `testssl.sh` |
 
 ## Quy tắc commit và merge
-
-Xem chi tiết tại [CONTRIBUTING.md](CONTRIBUTING.md). Tóm tắt nhanh:
 
 - Tạo nhánh riêng cho mỗi thay đổi, ví dụ `docs/tls-handshake` hoặc `lab/nginx-tls`.
 - Commit ngắn gọn, mô tả thay đổi; dùng tiền tố như `docs:`, `fix:`, `lab:`, `pentest:` hoặc `feat:`. Ví dụ: `docs: update TLS handshake`.
