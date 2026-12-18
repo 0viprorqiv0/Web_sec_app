@@ -38,6 +38,11 @@ Do đó, bộ lab Pentest tách **4 endpoint độc lập** cùng trỏ về m�
 > [!NOTE]
 > Vì OpenSSL 3.x trên Debian Bookworm chặn mặc định TLS 1.0/1.1 và cipher yếu ở `SECLEVEL=2`, hai dịch vụ `baseline` nạp `OPENSSL_CONF=/etc/ssl/openssl-legacy.cnf` (`MinProtocol = None`, `CipherString = DEFAULT@SECLEVEL=0`) để `testssl.sh` và `openssl s_client` tái hiện được cấu hình lỗi thời một cách thực tế.
 
+> [!TIP]
+> **Phân biệt hai bộ Docker Compose trong `implement/`:**
+> - `implement/compose.yaml` (tài liệu này, cổng `:8443`, `:8444`, `:9443`, `:9444`, `:8080`): lab đối chiếu trực tiếp **Baseline vs. Hardened** trên Nginx & Apache cho đồ án Pentest.
+> - `implement/infra/compose.yaml` (cổng `:80`, `:443`): cụm **Cổng sinh viên HTTPS** đầy đủ (HAProxy + Nginx + Apache + PostgreSQL 18 mTLS) phục vụ Web Security và kiểm chứng tự động đa pha — xem [Hướng dẫn dựng cổng sinh viên HTTPS (implement/infra/compose.yaml)](infra/README.md) và [Hướng dẫn tự động hóa Pentest trên cổng sinh viên (implement/infra/pentest/README.md)](infra/pentest/README.md). Có thể chạy song song hai cụm mà không xung đột cổng.
+
 ## 3. Các bước khởi chạy nhanh trong WSL 2
 
 ```bash
@@ -83,3 +88,5 @@ Nếu WSL 2 gặp hiện tượng `localhost` ưu tiên IPv6 `::1` không khớp
 - [Báo cáo Pentest TLS/SSL](../Docs/Pentest-Report.md)
 - [Runbook `testssl.sh` và Hỏi đáp bảo vệ](../Docs/TestSSL-Runbook-and-Defense-QA.md)
 - [Kiến trúc hệ thống mở rộng (Web Security)](System-Design.md)
+- [Hướng dẫn dựng cổng sinh viên HTTPS (implement/infra/compose.yaml)](infra/README.md)
+- [Hướng dẫn tự động hóa Pentest trên cổng sinh viên (implement/infra/pentest/README.md)](infra/pentest/README.md)

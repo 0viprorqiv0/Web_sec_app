@@ -86,10 +86,30 @@ Các bản nháp lý thuyết và hướng dẫn biên tập Giai đoạn 1–2 
 
 ---
 
-## 6. Definition of Done (DoD) trước khi nộp bài
+## 6. Dàn ý Slide Thuyết trình Bảo vệ (10–12 slides)
+
+Member 4 dựng bộ slide dựa trực tiếp trên [Pentest-Report.md](Pentest-Report.md) §1–6, kịch bản demo 5 phút ở Mục 5 và bộ Q&A ở [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md):
+
+| Slide | Chủ đề | Nội dung trọng tâm & Điểm nhấn ăn điểm |
+|---|---|---|
+| 1 | Trang bìa & Thành viên | Tên đề tài *TLS/SSL Configuration Assessment of Web Servers with testssl.sh*, tên/MSSV 4 thành viên, giảng viên |
+| 2 | Mục tiêu, Phạm vi & RoE | Đối tượng (`Nginx` vs `Apache`), chuẩn đối chiếu (`OWASP WSTG-CRYP-01..04`, `RFC 9325/9846/10015`, `CVSS v3.1`), loại trừ quét trực tiếp HAProxy `:443` |
+| 3 | Kiến trúc 2 lớp Lab thực nghiệm | Tách biệt **Isolated Lab** (`implement/compose.yaml`: `:8443/:8444` Baseline vs `:9443/:9444` Hardened) và **Web-Sec Portal** (`implement/infra/compose.yaml`: L1 `--ip` từng container + L2 HAProxy + L3 + DB mTLS) |
+| 4 | Phương pháp & Bẫy kỹ thuật (`testssl.sh` + OpenSSL 3.5) | Quy trình 5 bước, bộ cờ hợp lệ (`--ip`, `--add-ca`, `-p -S -P -E -U -h -oA`), vì sao không dùng `--sni`/`--servername`, và lý do Baseline cần `@SECLEVEL=0` |
+| 5 | Tóm tắt Kết quả Tổng thể (Before -> After) | Bảng đối chiếu `1C/1H/2M/39L–55L` (Baseline) giảm xuống `0C/0M/0L` (Hardened, chỉ còn `cert_revocation` lab CA) + `8/8 AC` đạt trên Portal |
+| 6 | Phát hiện `TLS-01` & `TLS-02` (Giao thức & Cipher) | `TLS 1.0/1.1` + static RSA/CBC (`AES128-SHA`, `DHE-2048` trên Apache) dù đã bật TLS 1.3; PoC `openssl s_client` & khóa về AEAD+ECDHE + `ssl_early_data off` |
+| 7 | Phát hiện `TLS-03`, `TLS-04`, `TLS-05` & Triage | HSTS + cookie `Secure/HttpOnly`, PKI 2 tầng (`server.crt` đứt chuỗi vs `fullchain.pem`), `Server: gunicorn` trên Apache vs `nginx`, sàng lọc `BREACH` (`/?course=SEC301`) |
+| 8 | Kết quả Tự động hóa trên Web-Sec Portal (`run.py`) | Quét L1 `--ip` trên `campus_web`, đồng nhất SHA-256 qua HAProxy L2, `X25519MLKEM768` (OpenSSL 3.5), `0-RTT` rejected, `PT-14` PostgreSQL mTLS |
+| 9 | Demo Trực tiếp (5 phút) | Chạy thực tế theo 4 bước Mục 5 (`docker compose ps`, `run-testssl.sh --fast`, `verify-poc.sh`, đối chiếu HTML đã lưu sẵn) |
+| 10 | Điểm nhấn Phản biện (Q&A Highlights) | Tóm tắt nhanh 6 câu dễ bị hỏi: bẫy HAProxy `:443`, `@SECLEVEL=0`, `BREACH` triage, `Server: gunicorn` vs `nginx`, `X25519MLKEM768`, `mTLS` PostgreSQL |
+| 11 | Lộ trình Khắc phục & Kết luận | Khuyến nghị ngắn/trung/dài hạn (tắt legacy TLS/RSA tĩnh, bật HSTS/tắt gzip nhạy cảm, ACME + OCSP stapling khi production), giới hạn `testssl.sh` (không quét HTTP/3 QUIC) |
+
+---
+
+## 7. Definition of Done (DoD) trước khi nộp bài
 
 - [x] **Lab sạch & tái lập được:** Đã dựng và quét live thành công trên cả lab đối chiếu `implement/compose.yaml` lẫn cụm `campus` (`implement/infra/compose.yaml`); khi chuyển sang máy trình chiếu WSL 2 `ext4` vẫn chạy lại được bằng `gen-certs.sh` + `docker compose up -d --build`.
 - [x] **Dữ liệu thật 100%:** Toàn bộ bảng kỹ thuật trong [Pentest-Report.md](Pentest-Report.md) và [Pentest-Testssl.md](../implement/Pentest-Testssl.md) đã cập nhật từ output thực tế tại `implement/pentest-results/raw/` và `implement/pentest/evidence/20261218T181145Z/`; chỉ còn điền `[Điền họ tên và MSSV các thành viên]`.
 - [x] **Bảo mật Git:** `git status` không chứa `*.key`, `*.pem`, `*.crt`, `.env`, `implement/certs/out/`, `implement/secrets/`, `implement/pentest/evidence/` hay `implement/pentest-results/raw/`.
 - [x] **Sắp xếp tài liệu nghiên cứu:** Các bản nháp lý thuyết, `layout.md`, `notes.md` và SVG rời đã được lưu trữ gọn vào [Docs/research/](research/README.md).
-- [ ] **Hoàn thiện cuối trước buổi chấm:** Điền tên/MSSV vào [Pentest-Report.md](Pentest-Report.md), dựng slide thuyết trình và diễn tập 5 phút demo theo bộ Q&A trong [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md).
+- [ ] **Hoàn thiện cuối trước buổi chấm:** Điền tên/MSSV vào [Pentest-Report.md](Pentest-Report.md), dựng 11 slide theo dàn ý Mục 6 và diễn tập 5 phút demo theo bộ Q&A trong [TestSSL-Runbook-and-Defense-QA.md](TestSSL-Runbook-and-Defense-QA.md).

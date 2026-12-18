@@ -62,6 +62,7 @@ build/
 .coverage
 .coverage.*
 htmlcov/
+/report.html
 test-results/
 playwright-report/
 blob-report/
