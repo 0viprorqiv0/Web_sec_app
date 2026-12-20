@@ -21,20 +21,18 @@ wsl.exe -d Ubuntu --cd '~' --exec sh projects/Web_sec_app-pentest/start-web.sh
 
 Trong Ubuntu, có thể chạy `sh start-web.sh` từ gốc repo. Script tạo chứng chỉ lần đầu và khởi động cả sáu dịch vụ của dự án `campusquick`. Không cần chạy npm.
 
-Mở **[https://localhost:14443/login](https://localhost:14443/login)**. Dùng đúng cổng 14443 vì bản chạy nhanh có dữ liệu riêng. Xem [cách xác minh chứng chỉ tự ký và nhận tài khoản mẫu](implement/infra/README.md) trước khi đăng nhập.
+Dùng địa chỉ mà script hiển thị sau khi khởi động. Xem [cách xác minh chứng chỉ tự ký và nhận tài khoản mẫu](implement/infra/README.md) trước khi đăng nhập.
 
 ## Kiểm tra và dừng
 
-Trong Ubuntu, kiểm tra trạng thái dịch vụ và tải trang đăng nhập qua HTTPS.
+Script tự kiểm tra trang đăng nhập, CSS và JavaScript qua HTTPS. Để xem trạng thái từng dịch vụ, chạy trong Ubuntu.
 
 ```sh
 cd ~/projects/Web_sec_app-pentest
 docker compose -p campusquick -f implement/infra/compose.yaml ps
-curl -q --noproxy localhost --cacert implement/secrets/web/cert.pem --fail -sS \
-  -o /dev/null -w 'HTTP %{http_code}\n' https://localhost:14443/login
 ```
 
-- **Kết quả mong đợi** — 6 dịch vụ đang chạy, `db` báo `healthy` và trang đăng nhập trả `HTTP 200`.
+- **Kết quả mong đợi** — 6 dịch vụ đang chạy và `db` báo `healthy`.
 - **Kiểm tra giao diện** — Đăng nhập bằng tài khoản mẫu, mở lịch học, tải lại trang rồi đăng xuất. Khi mở lại `/dashboard`, trình duyệt phải quay về trang đăng nhập.
 - **Kiểm thử tự động** — Sau khi [cài môi trường pytest](implement/infra/tests/README.md) và kích hoạt môi trường ảo, chạy lệnh dưới đây từ gốc repo để kiểm tra trang đăng nhập trên dự án Docker riêng.
 
