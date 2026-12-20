@@ -37,6 +37,6 @@ Repository phục vụ song song hai đầu mục đồ án:
 ## Chạy thử
 
 - **Cổng sinh viên HTTPS (`implement/infra/compose.yaml`):** Xem [hướng dẫn dựng cổng sinh viên và kết quả kiểm tra](implement/infra/README.md).
-  - [Bộ 34 ca kiểm thử](implement/infra/tests/Test-Cases.md) · [Phiếu ghi kết quả](implement/infra/tests/Test-Run.csv)
+  - [Bộ 34 ca kiểm thử](implement/infra/tests/testing.md#ca-goc) · [Phiếu ghi kết quả](implement/infra/tests/Test-Run.csv)
   - [Chạy kiểm thử tự động và xuất báo cáo HTML](implement/infra/tests/README.md)
 - **Lab đối chiếu Baseline vs. Hardened (`implement/compose.yaml`):** Xem [hướng dẫn lab thực nghiệm testssl.sh](implement/README.md).

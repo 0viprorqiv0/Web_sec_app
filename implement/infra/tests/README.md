@@ -1,6 +1,6 @@
 # Kiểm thử tự động cổng sinh viên
 
-[Hướng dẫn kiểm tra thủ công](Manual-Testing.md)
+[Hướng dẫn kiểm tra thủ công](testing.md#thu-cong)
 
 Bộ pytest chạy trên Docker Compose riêng. Mỗi lượt tạo một dự án campusqa có tên ngẫu nhiên, chỉ mở 127.0.0.1 trên cổng 18080 và 18443. Các container dùng chung bản chứng chỉ lab đã tạo, có mạng và volume riêng. Dữ liệu mẫu được nạp từ database/init.sql. Kết thúc lượt chạy, pytest gỡ container, image ứng dụng tạm và volume của dự án thử. Không chạy hai lượt đồng thời vì chúng dùng chung cổng.
 
@@ -55,7 +55,7 @@ Mỗi test lấy lại trạng thái ban đầu từ schema riêng trong volume 
 
 ## Đọc kết quả
 
-Các tên hàm chứa mã từ [34 ca thủ công](Test-Cases.md). Một hàm có thể kiểm tra nhiều mã, một mã có thể chạy trên nhiều kích thước hoặc dịch vụ. Không cộng số hàm để kết luận số tiêu chí đạt. Báo cáo HTML có thời gian, kết quả và chi tiết lỗi. Phiếu [Test-Run.csv](Test-Run.csv) được giữ riêng cho kiểm thử thủ công.
+Các tên hàm chứa mã từ [34 ca thủ công](testing.md#ca-goc). Một hàm có thể kiểm tra nhiều mã, một mã có thể chạy trên nhiều kích thước hoặc dịch vụ. Không cộng số hàm để kết luận số tiêu chí đạt. Báo cáo HTML có thời gian, kết quả và chi tiết lỗi. Phiếu [Test-Run.csv](Test-Run.csv) được giữ riêng cho kiểm thử thủ công.
 
 - test_flask.py gọi Flask test client trong image ứng dụng. test_portal.py chạy trình duyệt thật. F07 điều chỉnh thời điểm hết hạn trên DB thử để tránh chờ 30 phút.
 - test_transport.py xác minh chứng chỉ bằng Python SSL. Các bài giao diện dùng Chromium. Theo mặc định, fixture chuyển riêng các yêu cầu tới https://localhost:18443 qua Python HTTPSConnection, kiểm tra hostname và chứng chỉ web lab cho từng lượt, gồm cả chuyển hướng. Trình duyệt xử lý DOM, cookie và điều hướng. Cách này không kiểm tra kho tin cậy gốc của Chrome. Đặt `QA_NATIVE_TLS=1` để dùng TLS trực tiếp khi trình duyệt đã tin cậy chứng chỉ. TLS06 và TLS07 đọc trực tiếp thông số và chứng chỉ của kết nối. Kiểm tra cảnh báo bằng mắt và đối chiếu nhật ký vẫn làm thủ công.
