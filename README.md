@@ -56,7 +56,7 @@ python -m pytest -v test_flask.py::test_F01_login_page_and_head
 
 | Chủ đề | Liên kết |
 |---|---|
-| Web Security | [Giới thiệu](implement/Gioi-Thieu-Web-Sec.md) · [Đề cương](https://github.com/0viprorqiv0/Web_sec_app/blob/006dd84/Docs/research/layout.md) · [Báo cáo](Docs/Report.md) · [Nghiên cứu](Docs/research/README.md) |
+| Web Security | [Giới thiệu](implement/Gioi-Thieu-Web-Sec.md) · [Đề cương](Docs/layout.md) · [Báo cáo](Docs/Report.md) · [Nghiên cứu](Docs/research/README.md) |
 | Kiến trúc | [Thiết kế hệ thống](implement/System-Design.md) · [Công nghệ](implement/Tech-Stack.md) · [Việc còn lại](implement/TODO.md) |
 | Kiểm thử Portal | [Hướng dẫn thủ công](implement/infra/tests/testing.md) · [Phiếu kết quả](implement/infra/tests/Test-Run.csv) |
 | Pentest | [Đề cương](Docs/layout_pentest.md) · [Bản thảo](Docs/report_pentest.md) · [Báo cáo](Docs/Pentest-Report.md) · [Phạm vi](Docs/Pentest-Rules-of-Engagement.md) |

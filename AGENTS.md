@@ -8,7 +8,7 @@ This repository supports two closely related university course deliverables arou
 
 ### 1. Dual Course Scope (Web Security vs. Pentest)
 
-- **Web Security deliverable** (`Docs/Report.md`, `Docs/research/layout.md`, `implement/System-Design.md`, `implement/infra/compose.yaml`, `implement/portal/`, `implement/web/`, `implement/database/`):
+- **Web Security deliverable** (`Docs/Report.md`, `Docs/layout.md`, `implement/System-Design.md`, `implement/infra/compose.yaml`, `implement/portal/`, `implement/web/`, `implement/database/`):
   Focuses on TLS architecture, cryptography, X.509 trust/SAN validation, and the Student Portal HTTPS architecture (HAProxy TCP passthrough, Nginx + Apache, Flask, PostgreSQL mTLS).
 - **Pentest deliverable** (`Docs/Pentest-Report.md`, `Docs/Pentest-Rules-of-Engagement.md`, `implement/Pentest-Testssl.md`, `implement/compose.yaml`, `implement/infra/pentest/`):
   Focuses on **"TLS/SSL Configuration Assessment of Web Servers with testssl.sh"** across two complementary lab topologies:
@@ -52,7 +52,7 @@ This repository supports two closely related university course deliverables arou
 
 ### 5. Preserving Leader & Team Documents
 
-- **Preserve existing leader documents (`Docs/Report.md` Ch. 1–5, `Docs/research/layout.md`, `Docs/research/notes.md`, `implement/System-Design.md`) unless explicitly scoped to edit them.**
+- **Preserve existing leader documents (`Docs/Report.md` Ch. 1–5, `Docs/layout.md`, `Docs/research/notes.md`, `implement/System-Design.md`) unless explicitly scoped to edit them.**
 - When adding to `Docs/Report.md`, follow `Docs/research/notes.md` (note: `1. Introduction` body text must remain strictly 300 words; maintain consistent numbering and visible references).
 - Keep all internal markdown links, image embeds (`![]()`), and relative paths valid from the file's directory.
 

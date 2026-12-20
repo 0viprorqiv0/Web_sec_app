@@ -339,7 +339,7 @@ Bảy tiêu chí dưới đây giữ mã của thiết kế giai đoạn 2. [Tà
 
 ### 7.2. Báo cáo Web Security
 
-[Chương 1 và Bảng 3.3](../Docs/Report.md) xác định các tình huống thực nghiệm. Theo [đề cương](../Docs/research/layout.md), Chương 6 mô tả kiến trúc và chức năng, Chương 7 trình bày OpenSSL cùng hai mô hình tin cậy, Chương 8 ghi kết quả thực tế và giới hạn.
+[Chương 1 và Bảng 3.3](../Docs/Report.md) xác định các tình huống thực nghiệm. Theo [đề cương](../Docs/layout.md), Chương 6 mô tả kiến trúc và chức năng, Chương 7 trình bày OpenSSL cùng hai mô hình tin cậy, Chương 8 ghi kết quả thực tế và giới hạn.
 
 ### 7.3. Phạm vi của báo cáo riêng
 

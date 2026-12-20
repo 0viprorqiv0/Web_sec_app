@@ -1,6 +1,6 @@
 # Ghi chú trình bày báo cáo SSL/TLS
 
-Nhóm dùng [layout.md](layout.md) để xác định nội dung và số trang từng chương. Khi viết tiếng Anh, tham khảo cách người 4 dùng ví dụ trong [SSL/TLS Applications and Security](SSL-TLS-Applications-Security/SSL-TLS-Applications-Security.md) và cách chuyển ý trong [Introduction](../Report.md#1-introduction).
+Nhóm dùng [layout.md](../layout.md) để xác định nội dung và số trang từng chương. Khi viết tiếng Anh, tham khảo cách người 4 dùng ví dụ trong [SSL/TLS Applications and Security](SSL-TLS-Applications-Security/SSL-TLS-Applications-Security.md) và cách chuyển ý trong [Introduction](../Report.md#1-introduction).
 
 ## Cách trình bày tài liệu Markdown
 
@@ -30,7 +30,7 @@ Giữ bảng đủ hẹp để đọc trên màn hình nhỏ. Nếu một ô c�
 
 - Dùng **chữ đậm** cho ý chính cần tìm nhanh, *chữ nghiêng* cho chú thích hình. Đặt tên tệp, biến, đường dẫn và giá trị chính xác trong dấu nháy ngược, chẳng hạn `System-Design.md`, `/login` và `localhost`.
 - Đặt mã nhiều dòng trong khối có nhãn ngôn ngữ như `yaml`, `json` hoặc `mermaid`. Tách kết quả thực thi sang khối `text` để người đọc biết phần nào cần sao chép.
-- Dùng liên kết có tên mô tả đích đến, chẳng hạn `[Đề cương báo cáo](layout.md)`. Với tệp trong dự án, tính đường dẫn tương đối từ tệp đang viết để liên kết dùng được trên máy khác.
+- Dùng liên kết có tên mô tả đích đến, chẳng hạn `[Đề cương báo cáo](../layout.md)`. Với tệp trong dự án, tính đường dẫn tương đối từ tệp đang viết để liên kết dùng được trên máy khác.
 - Giới thiệu mục đích của hình trước khi chèn. Với ảnh, viết văn bản thay thế mô tả thông tin chính. Dưới hình, đánh số và nêu điều đáng chú ý. Với Mermaid, áp dụng [quy tắc sơ đồ](#quy-tắc-sơ-đồ-mermaid) bên dưới.
 
 ### Mẫu cho một mục thiết kế
