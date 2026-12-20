@@ -3,6 +3,7 @@
 
 # Force LF on Linux/Docker scripts, configs, Python, and repo dotfiles
 *.sh text eol=lf
+*.cfg text eol=lf
 *.conf text eol=lf
 *.cnf text eol=lf
 Dockerfile* text eol=lf
