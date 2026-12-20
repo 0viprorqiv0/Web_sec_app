@@ -1,5 +1,49 @@
 # Chạy cổng sinh viên
 
+## Chạy nhanh cả giao diện và backend
+
+Mở Docker Desktop, bật tích hợp Ubuntu WSL 2. Dùng bản mã nguồn trên ext4, có Docker Compose hỗ trợ `--wait`, OpenSSL 3 và curl. Từ thư mục gốc repo trong Ubuntu, chạy một lệnh duy nhất cho cả lần đầu và những lần sau.
+
+```sh
+sh start-web.sh
+```
+
+Nếu repo nằm ở `~/projects/Web_sec_app-pentest`, có thể chạy trực tiếp từ PowerShell.
+
+```powershell
+wsl.exe -d Ubuntu --cd '~' --exec sh projects/Web_sec_app-pentest/start-web.sh
+```
+
+Mở **[https://localhost:14443/login](https://localhost:14443/login)** khi script in địa chỉ. Dùng đúng URL HTTPS này. Cổng HTTP 14080 dùng cấu hình chuyển hướng mặc định về cổng 443 của Portal thường. Nếu chạy cả hai bản, dùng hồ sơ trình duyệt riêng để tránh dùng chung cookie trên `localhost`.
+
+[Script](../../start-web.sh) tạo chứng chỉ khi chưa có `implement/secrets`, giữ nguyên bộ đã có và dừng nếu thiếu tệp. Compose dựng hai bản Flask cùng template, CSS và JavaScript, khởi động PostgreSQL, Nginx, Apache và HAProxy. Không cần chạy npm. Script xác minh chứng chỉ khi tải biểu mẫu đăng nhập, CSS và JavaScript. Với trình duyệt, đối chiếu dấu vân tay SHA-256 trước khi tin cậy chứng chỉ công khai `implement/secrets/web/cert.pem` trong hồ sơ lab.
+
+Dự án `campusquick` dùng volume riêng. Các tài khoản cũ của dự án khác không tự chuyển sang. Dùng quy trình nhận thông tin đăng nhập bên dưới với tùy chọn `-p campusquick` sau `docker compose`. Không gửi mật khẩu, cookie hay khóa riêng vào báo cáo. Nếu nâng cấp dữ liệu cũ, sao lưu và làm theo mục migration trước khi chạy phiên bản mới.
+
+Từ gốc repo, xem trạng thái và kiểm tra hai dòng `Server tls/a is UP`, `Server tls/b is UP` của lần khởi động hiện tại.
+
+```sh
+docker compose -p campusquick -f implement/infra/compose.yaml ps
+docker compose -p campusquick -f implement/infra/compose.yaml logs --tail 20 lb
+```
+
+Kiểm tra sau khi cập nhật mã nguồn bằng cách chạy lại cùng lệnh khởi động. Xác nhận cả sáu dịch vụ vẫn hoạt động, chứng chỉ giữ nguyên và ba đường dẫn dưới đây trả về HTTP 200 với kiểu nội dung HTML, CSS và JavaScript tương ứng.
+
+```sh
+for path in login static/style.css static/app.js; do
+    curl -q --noproxy localhost --cacert implement/secrets/web/cert.pem --fail -sS \
+        -o /dev/null -w "$path %{http_code} %{content_type}\n" "https://localhost:14443/$path"
+done
+```
+
+Dừng riêng bản chạy nhanh và giữ dữ liệu.
+
+```sh
+docker compose -p campusquick -f implement/infra/compose.yaml stop
+```
+
+## Chạy thủ công trên cổng 80 và 443
+
 Trong Ubuntu WSL 2, bật tích hợp Docker Desktop và chạy từ thư mục gốc repo. Cần OpenSSL, Docker Compose và Python 3 cho các bài kiểm tra.
 
 ```sh
