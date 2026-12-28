@@ -1,0 +1,36 @@
+name: websecapp-tls
+services:
+  portal:
+    build: ./app
+    env_file: ./.runtime/portal.env
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  nginx:
+    image: nginx:1.30
+    depends_on:
+      portal:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:1000:443"
+    networks: [default, backend]
+    volumes:
+      - ./nginx/portal.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./.runtime/tls:/etc/nginx/tls:ro
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+networks:
+  backend:
+    internal: true

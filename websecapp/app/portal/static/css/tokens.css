@@ -1,0 +1,80 @@
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/fonts/newsreader-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/fonts/newsreader-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/fonts/dm-sans-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/static/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --bg: #eceae4;
+  --surface: #fbfaf7;
+  --surface-subtle: #f2f0ea;
+  --surface-hover: #f5f3ee;
+  --border: #dad6cc;
+  --border-strong: #c5c0b4;
+  --navy: #14233c;
+  --navy-border: #233654;
+  --navy-ink: #f8fafc;
+  --navy-muted: #b9c6d8;
+  --ink: #16202e;
+  --ink-secondary: #4c5868;
+  --ink-muted: #647080;
+  --accent: #145369;
+  --accent-hover: #0f4254;
+  --accent-active: #0b3342;
+  --http-bg: #fdecec;
+  --http-ink: #991b1b;
+  --http-border: #f5c2c2;
+  --baseline-bg: #fdf3dc;
+  --baseline-ink: #8a4b08;
+  --baseline-border: #edd19a;
+  --hardened-bg: #e6f5ef;
+  --hardened-ink: #0d5c46;
+  --hardened-border: #a9decb;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --shadow-panel: 0 12px 32px -12px rgba(20, 35, 60, 0.16), 0 2px 6px rgba(20, 35, 60, 0.06);
+  --display: "Newsreader", Georgia, serif;
+  --sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}

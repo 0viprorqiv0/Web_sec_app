@@ -1,0 +1,35 @@
+{% extends "split.html" %}
+{% block description %}Sign in to view your weekly timetable. HTTPS protects your connection to the student portal.{% endblock %}
+{% block note %}
+  <span class="auth-demo-label">Demo Account</span>
+  <span class="auth-demo-creds">student01 · Key in websecapp/.runtime/demo-key.txt</span>
+{% endblock %}
+{% block form %}
+  <h2 id="form-heading" class="form-title">Sign in</h2>
+  <p class="form-subtitle">Enter your student credentials to view your timetable.</p>
+
+  {% if failed %}
+  <div class="alert" role="alert">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M12 8v4"/>
+      <path d="M12 16h.01"/>
+    </svg>
+    <span>Check your student ID and demo key.</span>
+  </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('portal.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    <div class="field">
+      <label for="student_id">Student ID</label>
+      <input type="text" id="student_id" name="student_id" value="student01" placeholder="student01" autocomplete="username" required>
+    </div>
+    <div class="field">
+      <label for="password">Demo key</label>
+      <input type="password" id="password" name="password" placeholder="Enter your demo key" autocomplete="off" maxlength="128" required>
+    </div>
+    <button type="submit" class="btn-primary">Sign In</button>
+  </form>
+  <a class="form-link" href="{{ url_for('portal.demo_login') }}">Try the sample sign-in</a>
+{% endblock %}

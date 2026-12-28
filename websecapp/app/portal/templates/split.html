@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Student Portal - TLS Lab{% endblock %}
+{% block body %}
+<main class="auth-split">
+  <section class="auth-aside" aria-label="Environment overview">
+    <div class="auth-aside-center">
+      <div class="auth-brand-row">
+        {% with size=18 %}{% include "_brand_mark.html" %}{% endwith %}
+        <h1 class="auth-aside-title">Student Portal</h1>
+      </div>
+      <p class="auth-aside-desc">{% block description %}{% endblock %}</p>
+      {% include "_status_pill.html" %}
+    </div>
+    <div class="auth-demo">
+      {% block note %}{% endblock %}
+    </div>
+  </section>
+  <section class="auth-form-pane" aria-labelledby="form-heading">
+    <div class="auth-form-inner">
+      {% block form %}{% endblock %}
+    </div>
+  </section>
+</main>
+{% endblock %}

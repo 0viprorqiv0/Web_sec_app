@@ -1,14 +1,14 @@
 # Ghi chú trình bày báo cáo SSL/TLS
 
-Nhóm dùng [layout.md](layout.md) để xác định nội dung và số trang từng chương. Khi viết tiếng Anh, tham khảo cách người 4 dùng ví dụ trong [SSL/TLS Applications and Security](SSL-TLS-Applications-Security/SSL-TLS-Applications-Security.md) và cách chuyển ý trong [Introduction](Report.md#1-introduction).
+Nhóm dùng [layout.md](../layout.md) để xác định nội dung và số trang từng chương. Khi viết tiếng Anh, tham khảo cách người 4 dùng ví dụ trong [SSL/TLS Applications and Security](SSL-TLS-Applications-Security/SSL-TLS-Applications-Security.md) và cách chuyển ý trong [Introduction](../Report.md#1-introduction).
 
 ## Cách trình bày tài liệu Markdown
 
-Người đọc nên biết tài liệu giải quyết vấn đề gì ngay trong đoạn mở đầu. Với [bản thiết kế hệ thống](../implement/System-Design.md), hãy nêu tình huống sinh viên đang đăng ký học phần khi một máy chủ dừng hoạt động. Từ đó, giải thích cách hệ thống giữ phiên đăng nhập và tránh ghi nhận hai lần.
+Người đọc nên biết tài liệu giải quyết vấn đề gì ngay trong đoạn mở đầu. Với [bản thiết kế hệ thống](../../../websecapp/System-Design.md), hãy nêu tình huống sinh viên đang đăng ký học phần khi một máy chủ dừng hoạt động. Từ đó, giải thích cách hệ thống giữ phiên đăng nhập và tránh ghi nhận hai lần.
 
 ### Bố cục và phân cấp
 
-- Với tài liệu độc lập, dùng một tiêu đề `#` cho toàn tệp, `##` cho phần chính và `###` cho mục con. Đi từng cấp và đặt một dòng trống trước, sau mỗi tiêu đề. Riêng [Report.md](Report.md) dùng `#` cho từng chương theo đề cương.
+- Với tài liệu độc lập, dùng một tiêu đề `#` cho toàn tệp, `##` cho phần chính và `###` cho mục con. Đi từng cấp và đặt một dòng trống trước, sau mỗi tiêu đề. Riêng [Report.md](../Report.md) dùng `#` cho từng chương theo đề cương.
 - Đặt tiêu đề theo điều người đọc cần tìm. Chẳng hạn, “Duy trì phiên khi đổi máy chủ” cụ thể hơn “Xử lý nâng cao”.
 - Mỗi đoạn trình bày một ý. Khi giải thích một quyết định thiết kế, nêu lựa chọn, lý do và giới hạn. Khi báo cáo kết quả, nêu điều kiện, quan sát và kết luận có thể rút ra.
 - Với tệp dài, đặt mục lục liên kết đến các phần chính sau đoạn mở đầu. Kiểm tra lại liên kết khi đổi tên hoặc đánh số lại tiêu đề.
@@ -30,7 +30,7 @@ Giữ bảng đủ hẹp để đọc trên màn hình nhỏ. Nếu một ô c�
 
 - Dùng **chữ đậm** cho ý chính cần tìm nhanh, *chữ nghiêng* cho chú thích hình. Đặt tên tệp, biến, đường dẫn và giá trị chính xác trong dấu nháy ngược, chẳng hạn `System-Design.md`, `/login` và `localhost`.
 - Đặt mã nhiều dòng trong khối có nhãn ngôn ngữ như `yaml`, `json` hoặc `mermaid`. Tách kết quả thực thi sang khối `text` để người đọc biết phần nào cần sao chép.
-- Dùng liên kết có tên mô tả đích đến, chẳng hạn `[Đề cương báo cáo](layout.md)`. Với tệp trong dự án, tính đường dẫn tương đối từ tệp đang viết để liên kết dùng được trên máy khác.
+- Dùng liên kết có tên mô tả đích đến, chẳng hạn `[Đề cương báo cáo](../layout.md)`. Với tệp trong dự án, tính đường dẫn tương đối từ tệp đang viết để liên kết dùng được trên máy khác.
 - Giới thiệu mục đích của hình trước khi chèn. Với ảnh, viết văn bản thay thế mô tả thông tin chính. Dưới hình, đánh số và nêu điều đáng chú ý. Với Mermaid, áp dụng [quy tắc sơ đồ](#quy-tắc-sơ-đồ-mermaid) bên dưới.
 
 ### Mẫu cho một mục thiết kế
@@ -86,12 +86,12 @@ Cụm *these keys* nối hai câu bằng chính đối tượng đang được g
 ## Bố cục và trích dẫn
 
 - Dùng Cambria 11 pt cho nội dung và bảng khi dàn trang. Ưu tiên sơ đồ gốc của nhóm nếu phù hợp với nội dung. Kiểm tra độ rõ của chữ trong hình ở kích thước in thực tế.
-- Viết các chương trong một tệp [Report.md](Report.md). Dùng `#` cho tên chương và `##` cho mục con. Giữ tên và số thứ tự theo đề cương. Lưu hình trong `Docs/images/`.
+- Viết các chương trong một tệp [Report.md](../Report.md). Dùng `#` cho tên chương và `##` cho mục con. Giữ tên và số thứ tự theo đề cương. Lưu hình trong `Docs/research/images/`.
 - Không mở đầu đoạn văn hoặc mục danh sách bằng nhãn in đậm như “Exchanging public keys.” Viết thẳng vào nội dung. Khi cần tách một chủ đề riêng, dùng tiêu đề cấp ba (`###`) trên một dòng riêng.
 - Mỗi mục ở bất kỳ cấp nào đều phải có ít nhất hai mục con trực tiếp hoặc không có mục con nào. Nếu chỉ có một ý, viết thành đoạn văn trong mục cha. Khi chia mục, đánh số theo cấp, chẳng hạn `3.3.1` và `3.3.2` trong mục `3.3`.
 - Phần nội dung chính dài 30 trang, tính cả hình, bảng, cấu hình và ảnh minh họa. Bìa, mục lục và tài liệu tham khảo nằm ngoài 30 trang.
 - Dùng bảng khi cần so sánh và sơ đồ khi cần diễn tả trình tự. Chú thích nên chỉ rõ điều người đọc cần quan sát.
-- Đối chiếu thông tin kỹ thuật với tài liệu nghiên cứu trong `Docs/`, RFC và tài liệu chính thức của công cụ. Phân biệt kết quả dự kiến với những gì đã quan sát được trong thử nghiệm.
+- Đối chiếu thông tin kỹ thuật với tài liệu nghiên cứu trong `Docs/research/`, RFC và tài liệu chính thức của công cụ. Phân biệt kết quả dự kiến với những gì đã quan sát được trong thử nghiệm.
 - Đặt trích dẫn dạng `[1]`, `[2]` gần nhận định cần dẫn nguồn. Khi ghép báo cáo, đánh số theo thứ tự xuất hiện và dùng lại số cũ nếu nguồn đã được trích dẫn.
 - Mỗi nguồn xuất hiện một lần trong danh mục chung, kèm tác giả hoặc tổ chức, tên tài liệu, năm xuất bản, mã tiêu chuẩn nếu có và URL trực tiếp.
 

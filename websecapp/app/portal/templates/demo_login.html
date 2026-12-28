@@ -1,0 +1,33 @@
+{% extends "split.html" %}
+{% block title %}{{ request.scheme|upper }} sign-in demo - Student Portal{% endblock %}
+{% block description %}
+  {% if request.is_secure %}
+    TLS encrypts this sign-in between your browser and Nginx. You can reload the sample timetable until you sign out.
+  {% else %}
+    HTTP sends both fields in plain text. You’ll see the sample timetable once, without starting a session.
+  {% endif %}
+{% endblock %}
+{% block note %}
+  <span class="auth-demo-label">Public sample account</span>
+  <span class="auth-demo-creds">{{ sample }} / {{ sample_password }}</span>
+{% endblock %}
+{% block form %}
+  <h2 id="form-heading" class="form-title">Sign in</h2>
+  <p class="form-subtitle">Use the prefilled sample account to view the timetable. Both fields are locked for this demo.</p>
+  <form method="post" action="{{ url_for('portal.demo_login') }}" autocomplete="off">
+    {% if request.is_secure %}
+    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+    {% endif %}
+    <div class="field">
+      <label for="student_id">Student ID</label>
+      <input type="text" id="student_id" name="student_id" value="{{ sample }}" readonly>
+    </div>
+    <div class="field">
+      <label for="sample-password">Password</label>
+      <input type="password" id="sample-password" value="{{ sample_password }}" readonly disabled>
+      <input type="hidden" name="password" value="{{ sample_password }}">
+    </div>
+    <button type="submit" class="btn-primary">Sign In</button>
+  </form>
+  <p class="demo-endpoint">{{ request.scheme|upper }} · localhost:{{ 1000 if request.is_secure else 1001 }}/demo/login</p>
+{% endblock %}

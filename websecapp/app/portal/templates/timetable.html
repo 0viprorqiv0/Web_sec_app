@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Timetable - Student Portal{% endblock %}
+{% block body %}
+{% set student = sample or session.student %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      {% with size=16 %}{% include "_brand_mark.html" %}{% endwith %}
+      <span>Student Portal</span>
+    </div>
+    {% include "_status_pill.html" %}
+  </div>
+</header>
+
+<main class="timetable-main">
+  <div class="timetable-wrap">
+    <div class="page-header">
+      <h1 class="page-title">{{ 'Sample timetable' if sample else 'Timetable' }}</h1>
+      <p class="page-subtitle">{{ lessons | length }} enrolled course{{ '' if (lessons | length) == 1 else 's' }}</p>
+    </div>
+
+    <section class="panel" aria-label="Course schedule">
+      <div class="table-wrap" role="region" aria-label="Weekly timetable" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Day</th>
+              <th>Course</th>
+              <th>Time<span class="wide-only"> Slot</span></th>
+              <th>Room</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for day, time, course, room in lessons %}
+            <tr>
+              <td class="course-code">{{ day[:3] }}<span class="wide-only">{{ day[3:] }}</span></td>
+              <td class="course-title">{{ course }}</td>
+              <td class="cell-time">{{ time }}</td>
+              <td class="cell-room">{{ room }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-footer">
+        <span>Student ID: <strong>{{ student }}</strong> · {{ request.scheme|upper }}</span>
+        {% if sample and not request.is_secure %}
+          <span>No session created · <a href="{{ url_for('portal.demo_login') }}">Back to sign in</a></span>
+        {% elif sample %}
+          <span>Demo session active · Sign out in the DS menu</span>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</main>
+
+{% if request.is_secure %}
+<details class="avatar-menu">
+  <summary class="avatar-trigger" aria-label="Account menu for Demo Student" title="Demo Student ({{ student }})">
+    DS
+  </summary>
+  <div class="avatar-popover">
+    <div class="popover-profile">
+      <p class="popover-name">Demo Student</p>
+      <span class="popover-id">{{ student }}</span>
+    </div>
+    <form method="post" action="{{ url_for('portal.demo_logout' if sample else 'portal.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+      <button type="submit" class="btn-popover-signout">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        Sign Out
+      </button>
+    </form>
+  </div>
+</details>
+{% endif %}
+{% endblock %}

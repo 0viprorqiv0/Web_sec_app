@@ -1,28 +1,38 @@
-# Personal notes and local configuration
-*.local.md
-.env
-.env.*
-!.env.example
-!.env.*.example
-compose.local.yaml
-compose.local.yml
-
-# Private keys and local secrets
+# Local runtime credentials, certificates, and captures
+.runtime/
+websecapp/.runtime/
+local-evidence/
 *.key
 *.key.pem
 *-key.pem
+*.pem
+*.crt
+*.csr
+*.srl
+*.der
+*.p7b
 *.p12
 *.pfx
-/implement/secrets/
+*.jks
+*.keystore
+*.pcap
+*.pcapng
+.env
+.env.*
+!.env.example
+portal.env
+demo-key.txt
 
-# Python and Flask
+# Python virtual environments and caches
 .venv/
 venv/
 __pycache__/
 *.py[cod]
-/implement/instance/
-
-# Tests and coverage
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
@@ -30,13 +40,16 @@ __pycache__/
 .coverage.*
 htmlcov/
 
-# Local runtime data
+# Logs, temporary files, and editor metadata
 *.log
 *.sock
 *.pid
-/implement/pgdata/
-
-# OS metadata
+*.tmp
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
 Desktop.ini
