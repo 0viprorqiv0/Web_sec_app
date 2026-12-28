@@ -102,9 +102,10 @@ Mở đầu bằng một sinh viên đăng nhập để xem thời khóa biểu.
 | [9.2 Achievement of Project Objectives](Report.md#92-achievement-of-project-objectives) | **Bảng 9.1** đối chiếu từng mục tiêu ở mục 1.2 với bằng chứng Chương 8. |
 | [9.3 Limitations and Future Improvements](Report.md#93-limitations-and-future-improvements) | Giải thích giới hạn tin cậy cục bộ và điều kiện cần thay đổi khi đưa website ra Internet. |
 
-## References — Ngoài 25 trang
+## References & Glossary — Ngoài 25 trang
 
-- **References** — Dùng [danh mục tài liệu tham khảo](Report.md#references) chung cho toàn báo cáo. Đánh số theo lần xuất hiện đầu tiên và dùng lại số khi dẫn cùng nguồn. Ghi tác giả hoặc tổ chức, tên tài liệu, năm xuất bản, số hiệu tiêu chuẩn nếu có và URL trực tiếp.
+- **References** — Dùng [danh mục tài liệu tham khảo](Report.md#references) chung cho toàn báo cáo.
+- **Glossary** — Bảng thuật ngữ ngắn gọn trong [Report.md#glossary](Report.md#glossary) và tệp rời [Glossary.md](Glossary.md). Đánh số theo lần xuất hiện đầu tiên và dùng lại số khi dẫn cùng nguồn. Ghi tác giả hoặc tổ chức, tên tài liệu, năm xuất bản, số hiệu tiêu chuẩn nếu có và URL trực tiếp.
 
 ## Quy ước biên tập
 

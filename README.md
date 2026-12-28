@@ -57,6 +57,7 @@ sh tests/test_quick_start.sh
 |---|---|
 | [Docs/websecapp/Report.md](Docs/websecapp/Report.md) | Complete 25-page English technical report (Chapters 1–9, 18 tables, 7 curated figures, 37 references) |
 | [Docs/websecapp/layout.md](Docs/websecapp/layout.md) | 25-page report outline and page-by-page index |
+| [Docs/websecapp/Glossary.md](Docs/websecapp/Glossary.md) | Alphabetical glossary of 44 SSL/TLS, PKI, and lab terms |
 | [Docs/websecapp/research/README.md](Docs/websecapp/research/README.md) | Theoretical research drafts and SVG/PNG diagrams |
 | [websecapp/README.md](websecapp/README.md) | Lab setup, certificate verification, and sample account guide |
 | [websecapp/TESTING.md](websecapp/TESTING.md) | Detailed test matrix (offline, OpenSSL, Wireshark, manual, infrastructure, `testssl.sh`) |
