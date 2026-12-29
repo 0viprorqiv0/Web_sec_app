@@ -58,6 +58,7 @@ A student opens a login page, submits a form and views a timetable. Which parts 
 
 - [References](#references)
 - [Glossary](#glossary)
+- [Appendix A. Commands and Configuration Listings](#appendix-a-commands-and-configuration-listings)
 
 <div style="break-before: page; page-break-before: always;"></div>
 
@@ -607,9 +608,7 @@ One OpenSSL connection proves only a single negotiated combination, whereas `tes
 
 ### 6.3 Reporting the outcome
 
-For each control, record the expected behavior, baseline observation, configuration change, repeat observation, and evidence reference, marking missing or interrupted checks as *inconclusive*. When the baseline already satisfies the policy, keep it unchanged rather than weakening it to create a difference.
-
-Report certificate trust, protocol support, and application availability separately, since a self-signed trust warning persists after cipher hardening unless the client trusts the certificate. Store raw reports and captures in restricted storage, and include only redacted excerpts without private keys, passwords, or session cookies.
+Record each control's expected behavior, baseline, change, repeat result, and evidence reference; mark missing or interrupted checks *inconclusive* and leave compliant baselines unchanged. Report trust, protocol support, and availability separately, since self-signed warnings persist after cipher hardening. Keep raw reports and captures restricted and publish only redacted excerpts without private keys, passwords, or session cookies.
 
 <div style="break-before: page; page-break-before: always;"></div>
 
@@ -671,8 +670,9 @@ Nginx handles TLS termination. The internal hop from Nginx to Flask uses plain H
 
 The Flask application in `websecapp/app/portal/` exposes two distinct workflows so that comparison captures never touch a private session credential.
 
-- The public comparison workflow serves `/demo/login` on both HTTP (`1001`) and HTTPS (`1000`). The form pre-fills the synthetic account `sample01` and a per-run random fixture password matching `LAB-[A-F0-9]{8}` (generated in memory as `SAMPLE_PASSWORD`). On HTTP, `POST /demo/login` returns `200 OK` with the sample timetable directly and sets no cookie (`No session created`). On HTTPS, `POST /demo/login` verifies a CSRF token, creates a preview session (`__Host-tls-portal`), and redirects with `303 See Other` to `GET /demo/timetable` (`200 OK`, `Demo session active`).
-- The protected student portal serves `/login`, `/timetable`, and `/logout` only over HTTPS (`1000`). It authenticates `student01` against a SHA-256 digest stored in `websecapp/.runtime/portal.env` (`DEMO_KEY_SHA256`), enforces single active session per account, rotates the CSRF token on sign-in, and expires sessions after 15 minutes.
+The public comparison flow runs at `/demo/login` on both HTTP (`1001`) and HTTPS (`1000`), pre-filled with `sample01` and a per-run fixture password (`LAB-[A-F0-9]{8}`). Over HTTP, `POST /demo/login` returns `200 OK` with the sample timetable directly and creates no session. Over HTTPS, it checks a CSRF token, sets the `__Host-tls-portal` cookie, and redirects with `303` to `/demo/timetable` (`Demo session active`).
+
+The protected portal exposes `/login`, `/timetable`, and `/logout` on HTTPS (`1000`) only. It verifies `student01` against the SHA-256 digest in `websecapp/.runtime/portal.env` (`DEMO_KEY_SHA256`), keeps one active session per account, rotates the CSRF token on sign-in, and expires sessions after 15 minutes.
 
 The private demo key file (`websecapp/.runtime/demo-key.txt`) was never submitted over HTTP and never captured in Wireshark.
 
@@ -686,18 +686,9 @@ The private demo key file (`websecapp/.runtime/demo-key.txt`) was never submitte
 
 ### 7.3 Self-Signed Certificate Generation
 
-`websecapp/credentials.py` creates the TLS key pair, self-signed X.509 certificate, and hashed demo key once when `websecapp/.runtime/` does not yet exist. On later runs, it validates permissions, private key matching, `sslserver` purpose, `DNS:localhost` hostname verification, and SAN contents instead of regenerating files. The generation command uses OpenSSL `req` with explicit extensions:
+When `websecapp/.runtime/` does not exist, `websecapp/credentials.py` generates a 30-day RSA-3072 key pair, a SHA-256 self-signed certificate for `/CN=localhost`, and the hashed demo key (full `openssl req` command in [Appendix A, Listing A.1](#appendix-a-commands-and-configuration-listings)). Later runs reuse those files after checking permissions, key matching, `sslserver` usage, and the SAN entry.
 
-```sh
-openssl req -x509 -newkey rsa:3072 -noenc -sha256 -days 30 \
-  -subj "/CN=localhost" \
-  -addext "subjectAltName=DNS:localhost" \
-  -addext "basicConstraints=critical,CA:FALSE" \
-  -addext "extendedKeyUsage=serverAuth" \
-  -keyout server.key -out server.crt
-```
-
-Setting `basicConstraints=critical,CA:FALSE` marks the certificate strictly as a leaf server certificate rather than a reusable CA. Restricting `subjectAltName` to `DNS:localhost` allows the verification suite to test trust and IP mismatch separately on the same certificate. The private key (`server.key`) stays in `websecapp/.runtime/tls/` (excluded from Git via `.gitignore`) and is omitted from this report.
+Setting `basicConstraints=critical,CA:FALSE` and `extendedKeyUsage=serverAuth` restricts the certificate to a leaf server role, while limiting SAN to `DNS:localhost` lets later tests isolate trust from IP mismatch. The private key (`server.key`) remains under `websecapp/.runtime/tls/`, excluded from Git and omitted here.
 
 *Table 7.1. Properties of the self-signed certificate used throughout run `20261228T180654Z`.*
 
@@ -718,43 +709,9 @@ During initial verification, Git Bash resolved `openssl` to OpenSSL `4.1.0`, whi
 
 ### 7.4 HTTPS Configuration in Nginx
 
-Nginx terminates TLS with `websecapp/nginx/portal.conf`, disables `server_tokens`, limits request bodies to `4k` with `10s` read and body timeouts, disables `access_log` to keep credentials out of proxy logs, and strips client-supplied forwarding headers (`X-Forwarded-Host`, `X-Forwarded-For`, `Forwarded`, `X-Lab-Profile`). The TLS block permits only TLS 1.2 and TLS 1.3, selects ECDHE AEAD suites for TLS 1.2, and turns off both `0-RTT` early data and RFC 5077 session tickets:
+In `websecapp/nginx/portal.conf` ([Appendix A, Listing A.2](#appendix-a-commands-and-configuration-listings)), Nginx hides version banners (`server_tokens off`), turns off `access_log`, caps request bodies at `4k` with `10s` timeouts, strips client forwarding headers (`X-Forwarded-Host`, `X-Forwarded-For`, `Forwarded`, `X-Lab-Profile`), and returns `421` for any `Host` other than `localhost`.
 
-```nginx
-map $scheme $portal_cookie {
-    default "";
-    https $http_cookie;
-}
-proxy_set_header Cookie $portal_cookie;
-
-server {
-    listen 80;
-    server_name localhost;
-    if ($host != localhost) { return 421; }
-    proxy_hide_header Set-Cookie;
-
-    location = /compare    { proxy_pass http://portal_app; }
-    location = /demo/login { proxy_pass http://portal_app; }
-    location /static/      { proxy_pass http://portal_app; }
-    location /             { return 404; }
-}
-
-server {
-    listen 443 ssl;
-    server_name localhost;
-    if ($host != localhost) { return 421; }
-
-    ssl_certificate /etc/nginx/tls/server.crt;
-    ssl_certificate_key /etc/nginx/tls/server.key;
-    ssl_protocols TLSv1.2 TLSv1.3;
-    ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384;
-    ssl_early_data off;
-    ssl_session_tickets off;
-
-    location = /healthz { return 404; }
-    location /          { proxy_pass http://portal_app; }
-}
-```
+On port `80` (HTTP), Nginx allows only `/compare`, `/demo/login`, and `/static/`, hides `Set-Cookie`, and returns `404` elsewhere. On port `443` (HTTPS), it enables only `TLSv1.2` and `TLSv1.3` with `ECDHE-RSA-AES128-GCM-SHA256` and `ECDHE-RSA-AES256-GCM-SHA384`, disables `ssl_early_data` and `ssl_session_tickets`, and blocks `/healthz` with `404`.
 
 The `map $scheme $portal_cookie` block ensures that even if a browser sends a cookie over plain HTTP, Nginx replaces the `Cookie` header with an empty string before forwarding the request to Flask. Section 8.2 shows this behavior in practice during the Wireshark capture.
 
@@ -1128,3 +1085,56 @@ Concise definitions of the protocol, cryptography, PKI, web security, and lab ve
 | TLS Termination | Decrypting HTTPS at a reverse proxy (Nginx) before forwarding requests to an app server. |
 | Trust Anchor | Root or pinned certificate a client trusts directly when validating a certificate chain. |
 | X.509 | Standard format defining public-key certificates, extensions, validity dates, and signatures. |
+
+<div style="break-before: page; page-break-before: always;"></div>
+
+## Appendix A. Commands and Configuration Listings
+
+### Listing A.1. OpenSSL Self-Signed Certificate Generation (`websecapp/credentials.py`)
+
+```sh
+openssl req -x509 -newkey rsa:3072 -noenc -sha256 -days 30 \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost" \
+  -addext "basicConstraints=critical,CA:FALSE" \
+  -addext "extendedKeyUsage=serverAuth" \
+  -keyout server.key -out server.crt
+```
+
+### Listing A.2. Nginx TLS and Routing Configuration (`websecapp/nginx/portal.conf`)
+
+```nginx
+map $scheme $portal_cookie {
+    default "";
+    https $http_cookie;
+}
+proxy_set_header Cookie $portal_cookie;
+
+server {
+    listen 80;
+    server_name localhost;
+    if ($host != localhost) { return 421; }
+    proxy_hide_header Set-Cookie;
+
+    location = /compare    { proxy_pass http://portal_app; }
+    location = /demo/login { proxy_pass http://portal_app; }
+    location /static/      { proxy_pass http://portal_app; }
+    location /             { return 404; }
+}
+
+server {
+    listen 443 ssl;
+    server_name localhost;
+    if ($host != localhost) { return 421; }
+
+    ssl_certificate /etc/nginx/tls/server.crt;
+    ssl_certificate_key /etc/nginx/tls/server.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:ECDHE-RSA-AES256-GCM-SHA384;
+    ssl_early_data off;
+    ssl_session_tickets off;
+
+    location = /healthz { return 404; }
+    location /          { proxy_pass http://portal_app; }
+}
+```

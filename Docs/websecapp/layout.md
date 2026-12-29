@@ -80,8 +80,8 @@ Mở đầu bằng một sinh viên đăng nhập để xem thời khóa biểu.
 |:---:|---|---|
 | 15 | [7.1 Lab Architecture and Scope](Report.md#71-lab-architecture-and-scope) | **Hình 7.1** vẽ hai container Nginx và Flask trong Docker Compose. Ghi rõ cổng chỉ mở trên loopback, chặng HTTP nội bộ và vị trí quan sát lưu lượng phía trình duyệt. |
 | 16 | [7.2 Sample Website and Test Data](Report.md#72-sample-website-and-test-data) | **Hình 7.2** ghép hai màn hình trình duyệt Guest (`obs01_01`, `obs01_02`) với dữ liệu giả lập `sample01`. |
-| 17 | [7.3 Self-Signed Certificate Generation](Report.md#73-self-signed-certificate-generation) | Lệnh OpenSSL `req` và **Bảng 7.1** ghi SAN, thời hạn, serial và dấu vân tay SHA-256 `a306cf77...4746d1`. Giữ khóa riêng ngoài báo cáo. |
-| 18 | [7.4 HTTPS Configuration in Nginx](Report.md#74-https-configuration-in-nginx) | Trích đoạn `websecapp/nginx/portal.conf` và **Hình 7.3** mô tả định tuyến HTTP/HTTPS, lọc `Host` và gỡ cookie trên HTTP. |
+| 17 | [7.3 Self-Signed Certificate Generation](Report.md#73-self-signed-certificate-generation) | **Bảng 7.1** ghi SAN, thời hạn, serial và dấu vân tay SHA-256 `a306cf77...4746d1`; lệnh OpenSSL `req` đặt ở Appendix A (Listing A.1). |
+| 18 | [7.4 HTTPS Configuration in Nginx](Report.md#74-https-configuration-in-nginx) | Tóm tắt cấu hình và **Hình 7.3** mô tả định tuyến HTTP/HTTPS, lọc `Host`, gỡ cookie trên HTTP; cấu hình `portal.conf` đặt ở Appendix A (Listing A.2). |
 | 19 | [7.5 Deployment and Readiness](Report.md#75-deployment-and-readiness) · [7.6 Experimental Controls](Report.md#76-experimental-controls) | **Bảng 7.2** ghi phiên bản phần mềm, trạng thái container và kết quả offline; **Hình 7.4** mô tả quy trình 6 giai đoạn và kiểm soát thực nghiệm. |
 
 ### 8. Demonstration and Evaluation — Trang 20–24
@@ -102,10 +102,11 @@ Mở đầu bằng một sinh viên đăng nhập để xem thời khóa biểu.
 | [9.2 Achievement of Project Objectives](Report.md#92-achievement-of-project-objectives) | **Bảng 9.1** đối chiếu từng mục tiêu ở mục 1.2 với bằng chứng Chương 8. |
 | [9.3 Limitations and Future Improvements](Report.md#93-limitations-and-future-improvements) | Giải thích giới hạn tin cậy cục bộ và điều kiện cần thay đổi khi đưa website ra Internet. |
 
-## References & Glossary — Ngoài 25 trang
+## References, Glossary & Appendix — Ngoài 25 trang
 
 - **References** — Dùng [danh mục tài liệu tham khảo](Report.md#references) chung cho toàn báo cáo.
-- **Glossary** — Bảng thuật ngữ ngắn gọn trong [Report.md#glossary](Report.md#glossary) và tệp rời [Glossary.md](Glossary.md). Đánh số theo lần xuất hiện đầu tiên và dùng lại số khi dẫn cùng nguồn. Ghi tác giả hoặc tổ chức, tên tài liệu, năm xuất bản, số hiệu tiêu chuẩn nếu có và URL trực tiếp.
+- **Glossary** — Bảng thuật ngữ ngắn gọn trong [Report.md#glossary](Report.md#glossary) và tệp rời [Glossary.md](Glossary.md).
+- **Appendix A** — Lệnh OpenSSL `req` và cấu hình Nginx `portal.conf` trong [Report.md#appendix-a-commands-and-configuration-listings](Report.md#appendix-a-commands-and-configuration-listings). Đánh số theo lần xuất hiện đầu tiên và dùng lại số khi dẫn cùng nguồn. Ghi tác giả hoặc tổ chức, tên tài liệu, năm xuất bản, số hiệu tiêu chuẩn nếu có và URL trực tiếp.
 
 ## Quy ước biên tập
 
