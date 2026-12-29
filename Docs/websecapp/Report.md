@@ -588,28 +588,28 @@ A successful login shows that the application responded. It says little about se
 
 *Table 6.1. Evaluation stages, tools, and retained evidence for the local HTTPS lab.*
 
-| Stage | Tool | Question | Evidence |
-|---|---|---|---|
-| 1. Implementation | OpenSSL, Nginx | Is the right cert served? | Fingerprints, SAN, dates |
-| 2. Verification | OpenSSL | Do trust and SAN checks hold? | Table 3.3 outcomes and suites [[35]][client] |
-| 3. Traffic Analysis | Wireshark | What is visible on the link? | HTTP vs HTTPS frames [[36]][wireshark] |
-| 4. Assessment | testssl.sh | Which TLS policies pass? | Baseline report and version [[37]][testssl] |
-| 5. Hardening | Nginx | What needs changing? | Config diff and rationale |
-| 6. Evaluation | OpenSSL, testssl.sh | Did access and policy hold? | Before/after match and login |
+| Stage | Tool | Check and evidence |
+|---|---|---|
+| Implementation | OpenSSL, Nginx | Served cert matches SAN, dates, SHA-256 |
+| Verification | OpenSSL | Trust & SAN outcomes (Table 3.3), suites [[35]][client] |
+| Traffic Analysis | Wireshark | Link visibility: HTTP vs HTTPS frames [[36]][wireshark] |
+| Assessment | testssl.sh | Accepted TLS policies; baseline report [[37]][testssl] |
+| Hardening | Nginx | Policy gaps; config diff and rationale |
+| Evaluation | OpenSSL, testssl.sh | Before/after parity and trusted login |
 
 ### 6.2 Interpreting observations
 
-OpenSSL can report a verification error and still continue a diagnostic connection. Require verification errors to stop the test and check the expected DNS name or IP address explicitly [[35]][client]. A client that lacks the lab trust anchor should reject the self-signed certificate even if the server offers a strong cipher suite.
+OpenSSL can log a verification error yet keep a diagnostic connection open, so tests must abort on verification failure and check the expected DNS name or IP address explicitly [[35]][client]. Without the lab trust anchor, the client must reject the self-signed certificate regardless of cipher strength.
 
-Capture only the client-facing exchange with a unique, harmless form value and no session secrets. First confirm that the HTTP request contains the marker. For HTTPS, confirm that the request reached Flask and match the exchange by time and port. A missing marker alone could indicate an incomplete capture. In a full TLS 1.3 handshake, an observer can usually read the two Hello messages, while the server certificate travels under handshake encryption. OpenSSL can display that certificate because it participates in the connection [[6]][rfc9846] [[36]][wireshark].
+Capture only the client-facing link using a unique, harmless marker and no session secrets. Confirm the marker appears in HTTP, and for HTTPS verify that Flask handled the request and correlate packets by time and port, because a missing marker alone can reflect an incomplete capture. In TLS 1.3, passive captures typically show both Hello messages while the server certificate travels encrypted, whereas OpenSSL displays it as an active peer [[6]][rfc9846] [[36]][wireshark].
 
-A single OpenSSL connection demonstrates one negotiated combination. The testssl.sh report describes the combinations it tested against the listener [[37]][testssl]. Keep the certificate, hostname, port, application, client trust settings and tool versions fixed across both runs. Change only the documented Nginx policy. Treat the initial configuration as a baseline without assuming it contains a weakness.
+One OpenSSL connection proves only a single negotiated combination, whereas `testssl.sh` tests the broader set of combinations the listener accepts [[37]][testssl]. Keep the certificate, hostname, port, application, trust settings, and tool versions fixed across runs, changing only the documented Nginx policy and treating the initial setup as a neutral baseline.
 
 ### 6.3 Reporting the outcome
 
-For each control, record the expected behavior, baseline observation, configuration change, repeat observation and evidence reference. Mark missing or interrupted checks as *inconclusive*. If the baseline already meets the policy, record that result without weakening it to create a difference.
+For each control, record the expected behavior, baseline observation, configuration change, repeat observation, and evidence reference, marking missing or interrupted checks as *inconclusive*. When the baseline already satisfies the policy, keep it unchanged rather than weakening it to create a difference.
 
-A self-signed trust warning may persist after cipher hardening because the client still lacks a trusted copy. Report trust, protocol support and application availability separately. Retain original reports and captures in restricted storage. Include only redacted excerpts in the report and exclude private keys, passwords and session cookies.
+Report certificate trust, protocol support, and application availability separately, since a self-signed trust warning persists after cipher hardening unless the client trusts the certificate. Store raw reports and captures in restricted storage, and include only redacted excerpts without private keys, passwords, or session cookies.
 
 <div style="break-before: page; page-break-before: always;"></div>
 
