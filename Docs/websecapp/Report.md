@@ -75,11 +75,7 @@ Before sending the password, the browser checks the portal's certificate. It ver
 
 This project examines the architecture, operation, and applications of SSL/TLS. It follows a connection from the initial handshake to the exchange of protected HTTP messages. The study also covers email, virtual private networks (VPNs), and application programming interfaces (APIs).
 
-The practical objective is to configure a sample HTTPS website with a self-signed certificate and answer three questions.
-
-1. How can a client verify the identity of a server that signs its own certificate?
-2. What can a network observer learn when a student submits the same form over HTTP and HTTPS?
-3. If a browser negotiates TLS 1.3, which other protocol versions and cipher suites will the server accept?
+The practical objective is to configure a sample HTTPS website with a self-signed certificate and test three aspects of its behavior. The lab examines how a client verifies a server that signs its own certificate, what a network observer can read when the same form is submitted over HTTP versus HTTPS, and which protocol versions and cipher suites the server accepts beyond the single TLS 1.3 session negotiated by a browser.
 
 ### 1.3 Scope and Methodology
 
@@ -966,11 +962,13 @@ Closing port `1001` removes the cleartext entry point; it does not alter the TLS
 
 ### 8.7 Discussion and Limitations
 
-The measured evidence answers the three questions posed in Section 1.2.
+The measured evidence addresses each goal from Section 1.2.
 
-1. **Verifying a self-signed server.** OpenSSL rejected `server.crt` without an explicit trust anchor (`V1`, exit `1`, `self-signed certificate`), accepted it only after pinning the verified copy for `DNS:localhost` (`V2a`/`V2b`, exit `0`), and rejected `127.0.0.1` even when trusted (`V3`, exit `1`, `IP address mismatch`). Clients verify identity only when both trust and hostname matching pass.
-2. **Observer visibility on HTTP versus HTTPS.** On the loopback link between Chrome and Nginx, HTTP Frame `341` exposed `student_id=sample01` and `password=LAB-C188F268` in cleartext. HTTPS stream `21` carried `Client Hello (SNI=localhost)`, `Server Hello`, and opaque `Application Data` records with `0` cleartext matches for `sample01` or `LAB-`. Because the browser opened both origins on `localhost`, Chrome attached a pre-login cookie across ports; Nginx stripped it on HTTP before reaching Flask.
-3. **Accepted protocols and cipher suites.** Although Chrome negotiated only `TLS 1.3` with `TLS_AES_128_GCM_SHA256`, `testssl.sh 3.2.5` confirmed that Nginx accepts both `TLS 1.2` and `TLS 1.3` across five Forward Secrecy AEAD suites (including `X25519MLKEM768`) and rejects SSLv2/v3, TLS 1.0/1.1, CBC, RC4, 3DES, NULL, Export, and Anonymous suites.
+OpenSSL rejected `server.crt` without an explicit trust anchor (`V1`, exit `1`, `self-signed certificate`), accepted it only after pinning the verified copy for `DNS:localhost` (`V2a`/`V2b`, exit `0`), and rejected `127.0.0.1` even when trusted (`V3`, exit `1`, `IP address mismatch`). Clients verify identity only when both trust and hostname matching pass.
+
+On the loopback link between Chrome and Nginx, HTTP Frame `341` exposed `student_id=sample01` and `password=LAB-C188F268` in cleartext. HTTPS stream `21` carried `Client Hello (SNI=localhost)`, `Server Hello`, and opaque `Application Data` records with `0` cleartext matches for `sample01` or `LAB-`. Because the browser opened both origins on `localhost`, Chrome attached a pre-login cookie across ports; Nginx stripped it on HTTP before reaching Flask.
+
+Although Chrome negotiated only `TLS 1.3` with `TLS_AES_128_GCM_SHA256`, `testssl.sh 3.2.5` confirmed that Nginx accepts both `TLS 1.2` and `TLS 1.3` across five Forward Secrecy AEAD suites (including `X25519MLKEM768`) and rejects SSLv2/v3, TLS 1.0/1.1, CBC, RC4, 3DES, NULL, Export, and Anonymous suites.
 
 Several limits apply to these results. The lab runs on loopback inside Docker Desktop on a single host, so network latency, external routing, and real CA revocation (CRL/OCSP) are not exercised. TLS terminates at Nginx, leaving traffic between Nginx and Flask unencrypted on the internal Docker bridge. HSTS stays disabled for local testing, and the single-worker Flask portal uses in-memory session tracking (`demo_session` and `sample_session`) unsuitable for multi-worker production hosting. In `INFRA-01`, `curl` timed out after `10 s` with `0` bytes while `portal` was stopped rather than returning an immediate `502` page, though no protected data leaked. Finally, `ruff` was not installed on the host and remains unrun.
 
@@ -988,9 +986,9 @@ The student portal lab demonstrates how transport security, certificate validati
 
 | Objective | Status | Evidence |
 |---|---|---|
-| 1. Self-signed server identity | Achieved | Table 7.1, Table 8.1 (`V1`–`V3`, `TLS-01/02/03/06`) |
-| 2. HTTP vs HTTPS visibility | Achieved | Figure 7.2, Figure 8.1 (Frame `341` vs `stream 21`) |
-| 3. Accepted TLS versions and suites | Achieved | Figure 8.2, Table 8.2 (`testssl.sh 3.2.5`), Tables 8.3–8.4 |
+| Self-signed server identity | Achieved | Table 7.1, Table 8.1 (`V1`–`V3`, `TLS-01/02/03/06`) |
+| HTTP vs HTTPS visibility | Achieved | Figure 7.2, Figure 8.1 (Frame `341` vs `stream 21`) |
+| Accepted TLS versions and suites | Achieved | Figure 8.2, Table 8.2 (`testssl.sh 3.2.5`), Tables 8.3–8.4 |
 
 All `30` archived evidence files in `local-evidence/websecapp/20261228T180654Z/` passed `sha256sum -c manifest.sha256`. The `ruff` style check was not run because the tool was not installed.
 
